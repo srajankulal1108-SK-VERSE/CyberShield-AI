@@ -20,83 +20,75 @@ st.set_page_config(
 )
 
 
-# ---------------- DESIGN ----------------
+# ==========================================================
+# CYBERSHIELD AI — ADVANCED FUTURISTIC DESIGN SYSTEM
+# ==========================================================
 
 st.markdown("""
 <style>
 
-/* -------- MAIN BACKGROUND -------- */
+/* ---------------- ROOT THEME ---------------- */
+
+:root {
+    --bg: #070B16;
+    --panel: #101A2D;
+    --panel2: #14223A;
+    --cyan: #00D9FF;
+    --blue: #367BFF;
+    --purple: #A855F7;
+    --green: #00E6A0;
+    --text: #F1F5FF;
+    --muted: #94A3B8;
+}
+
+/* ---------------- MAIN BACKGROUND ---------------- */
 
 .stApp {
-    background: linear-gradient(
-        135deg,
-        #071426,
-        #0b1e38,
-        #102747
-    );
-    color: #e8f3ff;
+    background:
+        radial-gradient(ellipse at 10% 5%,
+            rgba(0,217,255,0.10), transparent 35%),
+        radial-gradient(ellipse at 90% 15%,
+            rgba(168,85,247,0.10), transparent 35%),
+        linear-gradient(135deg, #070B16, #0B1426, #080E1C);
+
+    color: var(--text);
 }
 
-/* -------- PAGE LAYOUT -------- */
+/* ---------------- PAGE LAYOUT ---------------- */
 
 .block-container {
+    max-width: 1450px;
     padding-top: 2rem;
-    max-width: 1200px;
+    padding-bottom: 3rem;
 }
 
-/* -------- HEADINGS -------- */
+/* ---------------- TYPOGRAPHY ---------------- */
 
-h1, h2, h3 {
-    color: #24d5ef !important;
+h1 {
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
+    letter-spacing: -1px;
 }
 
-p, label, li {
-    color: #d5e6f5;
+h2, h3 {
+    color: var(--cyan) !important;
+    font-weight: 700 !important;
 }
 
-/* -------- BUTTON DESIGN -------- */
-
-div.stButton > button {
-    background: #08b9d5;
-    color: #061626;
-    border: none;
-    border-radius: 9px;
-    font-weight: bold;
-    width: 100%;
-    transition: background 0.3s ease,
-                box-shadow 0.3s ease,
-                transform 0.3s ease;
+p, li, label {
+    color: #D5E2F5;
 }
 
-div.stButton > button:hover {
-    background: #38e4fa;
-    color: #061626;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(34, 211, 238, 0.22);
+small, .stCaption {
+    color: var(--muted) !important;
 }
 
-/* -------- RESULT CARDS -------- */
+/* ---------------- ANIMATIONS ---------------- */
 
-.result-card {
-    background: #102b49;
-    padding: 18px;
-    border-radius: 12px;
-    border-left: 5px solid #20cce8;
-}
-
-/* -------- SMALL TEXT -------- */
-
-.small-text {
-    color: #91afc8;
-    font-size: 13px;
-}
-
-/* -------- ANIMATION EFFECTS -------- */
-
-@keyframes fadeInUp {
+@keyframes pageReveal {
     from {
         opacity: 0;
-        transform: translateY(14px);
+        transform: translateY(18px);
     }
     to {
         opacity: 1;
@@ -104,21 +96,153 @@ div.stButton > button:hover {
     }
 }
 
-@keyframes gentleGlow {
+@keyframes gradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes cyanGlow {
     0%, 100% {
-        box-shadow: 0 0 5px rgba(34, 211, 238, 0.08);
+        box-shadow: 0 0 8px rgba(0,217,255,0.08);
     }
     50% {
-        box-shadow: 0 0 13px rgba(34, 211, 238, 0.18);
+        box-shadow: 0 0 19px rgba(0,217,255,0.20);
     }
 }
 
-/* -------- DASHBOARD FEATURE CARDS -------- */
+section.main > div {
+    animation: pageReveal 0.65s ease both;
+}
+
+/* ---------------- SIDEBAR ---------------- */
+
+section[data-testid="stSidebar"] {
+    background: linear-gradient(
+        180deg,
+        #0B1426,
+        #080F1D
+    ) !important;
+
+    border-right: 1px solid rgba(0,217,255,0.22);
+}
+
+section[data-testid="stSidebar"] > div {
+    background: transparent;
+}
+
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2 {
+    color: var(--cyan) !important;
+}
+
+section[data-testid="stSidebar"] button {
+    border-radius: 10px;
+    transition: all 0.25s ease;
+}
+
+section[data-testid="stSidebar"] button:hover {
+    background: rgba(0,217,255,0.12);
+    transform: translateX(4px);
+}
+
+/* ---------------- BUTTONS ---------------- */
+
+.stButton > button,
+.stDownloadButton > button {
+    background: linear-gradient(
+        110deg,
+        #087DAF,
+        #2563EB,
+        #7544CF
+    );
+
+    background-size: 200% 200%;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(0,217,255,0.35);
+    border-radius: 11px;
+    font-weight: 700;
+    min-height: 43px;
+
+    transition: all 0.3s ease;
+}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background-position: 100% 50%;
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(0,217,255,0.30);
+    transform: translateY(-3px);
+}
+
+.stButton > button:active {
+    transform: scale(0.97);
+}
+
+/* ---------------- INPUT FIELDS ---------------- */
+
+.stTextInput input,
+.stTextArea textarea,
+.stNumberInput input {
+    background: #111D31 !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(0,217,255,0.23) !important;
+    border-radius: 10px !important;
+    transition: all 0.25s ease;
+}
+
+.stTextInput input:focus,
+.stTextArea textarea:focus,
+.stNumberInput input:focus {
+    border-color: var(--cyan) !important;
+    box-shadow: 0 0 13px rgba(0,217,255,0.20) !important;
+}
+
+/* ---------------- SELECT BOXES ---------------- */
+
+div[data-baseweb="select"] > div {
+    background: #111D31;
+    border-color: rgba(0,217,255,0.25);
+    border-radius: 10px;
+}
+
+/* ---------------- METRIC CARDS ---------------- */
+
+div[data-testid="stMetric"] {
+    background: linear-gradient(
+        145deg,
+        rgba(20,34,58,0.95),
+        rgba(12,22,40,0.95)
+    );
+
+    padding: 19px;
+    border: 1px solid rgba(0,217,255,0.22);
+    border-radius: 15px;
+
+    animation: pageReveal 0.7s ease both;
+    transition: all 0.3s ease;
+}
+
+div[data-testid="stMetric"]:hover {
+    transform: translateY(-5px);
+    border-color: var(--cyan);
+    box-shadow: 0 8px 24px rgba(0,217,255,0.15);
+}
+
+div[data-testid="stMetricLabel"] {
+    color: var(--muted) !important;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #FFFFFF !important;
+    font-weight: 800;
+}
+
+/* ---------------- CUSTOM FEATURE CARDS ---------------- */
 
 .metric-card {
-    width: 100%;
-    height: 210px;
-    min-height: 210px;
+    min-height: 190px;
+    height: auto;
     box-sizing: border-box;
 
     display: flex;
@@ -127,302 +251,190 @@ div.stButton > button:hover {
     align-items: center;
 
     text-align: center;
-    padding: 22px 16px;
-    margin-bottom: 18px;
+    padding: 24px 17px;
+    margin-bottom: 16px;
 
     background: linear-gradient(
         145deg,
-        #12345c,
-        #102747
+        rgba(20,34,58,0.95),
+        rgba(11,20,38,0.98)
     );
 
-    border: 1px solid rgba(34, 211, 238, 0.25);
-    border-radius: 16px;
+    border: 1px solid rgba(0,217,255,0.25);
+    border-radius: 17px;
 
-    animation: fadeInUp 0.65s ease both;
-    transition: transform 0.3s ease,
-                border-color 0.3s ease,
-                box-shadow 0.3s ease;
+    animation: pageReveal 0.7s ease both;
+    transition: all 0.35s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-7px);
+    border-color: var(--cyan);
+    box-shadow: 0 12px 30px rgba(0,217,255,0.17);
 }
 
 .metric-card h2 {
-    margin: 0 0 12px 0;
-    font-size: 32px;
+    font-size: 34px;
+    margin: 0 0 10px 0;
 }
 
 .metric-card h3 {
-    color: #22d3ee;
-    font-size: 19px;
-    font-weight: 700;
-    margin: 0 0 12px 0;
-    line-height: 1.35;
+    color: var(--cyan) !important;
+    font-size: 18px;
+    margin: 0 0 9px 0;
 }
 
 .metric-card p {
-    color: #d5e5f5;
+    color: #B8C8DC;
     font-size: 14px;
-    line-height: 1.5;
-    margin: 0;
-    max-width: 260px;
+    line-height: 1.6;
 }
 
-/* -------- CARD HOVER EFFECT -------- */
+/* ---------------- RESULT CARDS ---------------- */
 
-.metric-card:hover {
-    transform: translateY(-5px);
-    border-color: #22d3ee;
-    box-shadow: 0 8px 22px rgba(34, 211, 238, 0.18);
-}
-
-/* -------- ACCESSIBILITY -------- */
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation: none !important;
-        transition: none !important;
-    }
-}
-
-/* ==========================================
-   CYBERSHIELD AI — GLOBAL ANIMATION SYSTEM
-   ========================================== */
-
-/* BACKGROUND ANIMATION */
-.stApp {
+.result-card {
     background: linear-gradient(
         135deg,
-        #071426,
-        #0b1e38,
-        #102747,
-        #071426
+        #14243C,
+        #101A2D
     );
-    background-size: 300% 300%;
-    animation: backgroundFlow 18s ease infinite;
-}
 
-@keyframes backgroundFlow {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
+    border: 1px solid rgba(0,217,255,0.25);
+    border-left: 4px solid var(--cyan);
+    border-radius: 14px;
+    padding: 20px;
 
-/* PAGE ENTRANCE */
-@keyframes pageEnter {
-    from {
-        opacity: 0;
-        transform: translateY(20px) scale(.985);
-        filter: blur(3px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-    }
-}
-
-section.main > div {
-    animation: pageEnter .7s ease-out both;
-}
-
-/* HEADINGS */
-@keyframes headingReveal {
-    from {
-        opacity: 0;
-        transform: translateX(-15px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-h1, h2, h3 {
-    animation: headingReveal .65s ease both;
-}
-
-/* DASHBOARD CARDS */
-@keyframes cardGlow {
-    0%, 100% {
-        box-shadow: 0 0 6px rgba(34,211,238,.08);
-        border-color: rgba(34,211,238,.22);
-    }
-    50% {
-        box-shadow: 0 0 18px rgba(34,211,238,.2);
-        border-color: rgba(34,211,238,.65);
-    }
-}
-
-@keyframes cardFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
-}
-
-.metric-card {
-    border: 1px solid rgba(34,211,238,.25);
-    border-radius: 16px;
-    animation:
-        pageEnter .7s ease both,
-        cardGlow 4s ease-in-out 1s infinite;
-    transition: transform .3s ease, box-shadow .3s ease;
-}
-
-.metric-card:hover {
-    transform: translateY(-7px) scale(1.02);
-    box-shadow: 0 12px 28px rgba(34,211,238,.25);
-}
-
-/* BUTTONS */
-div.stButton > button {
-    border-radius: 10px;
-    transition: all .3s ease;
-    position: relative;
-    overflow: hidden;
-}
-
-div.stButton > button:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 5px 18px rgba(34,211,238,.3);
-}
-
-div.stButton > button:active {
-    transform: scale(.96);
-}
-
-/* INPUTS */
-.stTextInput input,
-.stTextArea textarea,
-.stNumberInput input {
-    border-radius: 10px;
-    transition: all .3s ease;
-}
-
-.stTextInput input:focus,
-.stTextArea textarea:focus,
-.stNumberInput input:focus {
-    border-color: #22d3ee !important;
-    box-shadow: 0 0 14px rgba(34,211,238,.25);
-}
-
-/* SELECT BOXES */
-div[data-baseweb="select"] {
-    transition: all .3s ease;
-}
-
-div[data-baseweb="select"]:hover {
-    box-shadow: 0 0 10px rgba(34,211,238,.15);
-}
-
-/* SIDEBAR */
-section[data-testid="stSidebar"] {
-    border-right: 1px solid rgba(34,211,238,.15);
-}
-
-section[data-testid="stSidebar"] button {
-    transition: all .25s ease;
-    border-radius: 8px;
-}
-
-section[data-testid="stSidebar"] button:hover {
-    transform: translateX(5px);
-    background: rgba(34,211,238,.1);
-}
-
-/* RESULT CARDS */
-.result-card {
-    animation: pageEnter .6s ease-out both;
-    transition: transform .3s ease, box-shadow .3s ease;
+    animation: pageReveal 0.6s ease both;
+    transition: all 0.3s ease;
 }
 
 .result-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(34,211,238,.14);
+    border-color: var(--cyan);
+    box-shadow: 0 8px 24px rgba(0,217,255,0.13);
 }
 
-/* ALERTS */
+/* ---------------- ALERTS ---------------- */
+
 div[data-testid="stAlert"] {
-    animation: pageEnter .5s ease-out both;
     border-radius: 12px;
+    animation: pageReveal 0.5s ease both;
 }
 
-/* TABS */
-button[data-baseweb="tab"] {
-    transition: all .25s ease;
-}
+/* ---------------- EXPANDERS ---------------- */
 
-button[data-baseweb="tab"]:hover {
-    color: #22d3ee !important;
-}
-
-/* EXPANDERS */
 details {
-    border-radius: 10px;
-    transition: all .3s ease;
+    background: rgba(16,26,45,0.75);
+    border: 1px solid rgba(0,217,255,0.17);
+    border-radius: 12px;
+    transition: all 0.3s ease;
 }
 
 details[open] {
-    border-color: rgba(34,211,238,.5);
+    border-color: rgba(0,217,255,0.55);
+    box-shadow: 0 5px 20px rgba(0,217,255,0.08);
 }
 
-/* METRICS */
-div[data-testid="stMetric"] {
-    animation: pageEnter .65s ease both;
-    transition: transform .3s ease;
+/* ---------------- TABS ---------------- */
+
+button[data-baseweb="tab"] {
+    color: #AFC1D8;
+    transition: all 0.25s ease;
 }
 
-div[data-testid="stMetric"]:hover {
-    transform: translateY(-4px);
+button[data-baseweb="tab"]:hover {
+    color: var(--cyan) !important;
 }
 
-/* PROGRESS BAR */
+button[data-baseweb="tab"][aria-selected="true"] {
+    color: var(--cyan) !important;
+    border-bottom-color: var(--cyan) !important;
+}
+
+/* ---------------- PROGRESS BAR ---------------- */
+
 .stProgress > div > div > div {
-    transition: width .5s ease;
+    background: linear-gradient(
+        90deg,
+        #00D9FF,
+        #367BFF,
+        #A855F7
+    );
+    transition: width 0.5s ease;
 }
 
-/* SCANNING EFFECT */
-@keyframes scannerMove {
-    0% { transform: translateX(-110%); }
-    100% { transform: translateX(110%); }
-}
+/* ---------------- DATA TABLES ---------------- */
 
-.cyber-scanner {
-    height: 3px;
-    width: 100%;
+div[data-testid="stDataFrame"] {
+    border: 1px solid rgba(0,217,255,0.20);
+    border-radius: 12px;
     overflow: hidden;
-    background: rgba(34,211,238,.12);
+}
+
+/* ---------------- DIVIDERS ---------------- */
+
+hr {
+    border-color: rgba(0,217,255,0.17);
+}
+
+/* ---------------- SCROLLBAR ---------------- */
+
+::-webkit-scrollbar {
+    width: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: #080F1D;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #176A91;
     border-radius: 10px;
-    position: relative;
 }
 
-.cyber-scanner::after {
-    content: "";
-    position: absolute;
-    width: 45%;
-    height: 100%;
-    background: #22d3ee;
-    box-shadow: 0 0 12px #22d3ee;
-    animation: scannerMove 1.5s linear infinite;
+/* ---------------- RESPONSIVE MOBILE DESIGN ---------------- */
+
+@media (max-width: 768px) {
+
+    .block-container {
+        padding: 1rem 0.8rem 2rem 0.8rem;
+    }
+
+    h1 {
+        font-size: 1.8rem !important;
+    }
+
+    h2 {
+        font-size: 1.35rem !important;
+    }
+
+    .metric-card {
+        min-height: 155px;
+        padding: 17px 12px;
+    }
+
+    div[data-testid="stMetric"] {
+        padding: 13px;
+    }
 }
 
-/* SMOOTH GENERAL CONTAINERS */
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    transition: border-color .3s ease, box-shadow .3s ease;
-}
+/* ---------------- ACCESSIBILITY ---------------- */
 
-/* ACCESSIBILITY */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
-        animation-duration: .01ms !important;
+        animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }
 
 </style>
 """, unsafe_allow_html=True)
+
+# ==========================================================
+# END OF CYBERSHIELD AI DESIGN SYSTEM
+# ==========================================================
 
 
 # ---------------- HEADER ----------------
@@ -459,10 +471,132 @@ page = st.sidebar.radio(
 )
 
 st.sidebar.divider()
-st.sidebar.info(
-    "Educational college prototype. "
-    "Uses automated rule-based checks, not guaranteed fraud detection."
+
+# ---------------- CYBERSHIELD INTELLIGENCE PANEL ----------------
+
+from datetime import datetime
+
+# Existing scan histories
+message_history = st.session_state.get("message_history", [])
+url_history = st.session_state.get("url_history", [])
+upi_history = st.session_state.get("cybershield_upi_history", [])
+
+# Calculate statistics
+all_scans = message_history + url_history + upi_history
+
+total_scans = len(all_scans)
+
+threats_detected = sum(
+    1 for item in all_scans
+    if isinstance(item, dict) and any(
+        word in str(
+            item.get("Risk Level", item.get("Risk_Category", ""))
+        ).upper()
+        for word in ["HIGH", "CRITICAL"]
+    )
 )
+
+# Daily cyber tips
+cyber_tips = [
+    "Never share your OTP or UPI PIN with anyone.",
+    "Always verify links before clicking.",
+    "Avoid downloading unknown APK files.",
+    "Check the sender before trusting an email.",
+    "Never share your banking password.",
+    "Use two-factor authentication.",
+    "Verify QR codes before making payments."
+]
+
+tip_index = datetime.now().timetuple().tm_yday % len(cyber_tips)
+daily_tip = cyber_tips[tip_index]
+
+# Sidebar Intelligence Panel
+st.sidebar.markdown(f"""
+<style>
+.intel-panel {{
+background: linear-gradient(145deg,#101c32,#101827);
+border: 1px solid rgba(0,220,255,0.3);
+border-radius: 14px;
+padding: 15px;
+margin-top: 12px;
+box-shadow: 0 0 18px rgba(0,200,255,0.10);
+}}
+
+.intel-title {{
+color: #35e0ef;
+font-size: 16px;
+font-weight: 700;
+margin-bottom: 12px;
+}}
+
+.intel-label {{
+color: #9aadc2;
+font-size: 12px;
+}}
+
+.intel-value {{
+color: #ffffff;
+font-size: 25px;
+font-weight: 700;
+margin-top: 4px;
+}}
+
+.intel-tip {{
+background: rgba(0,200,255,0.07);
+border-left: 3px solid #26d9ed;
+padding: 10px;
+border-radius: 6px;
+color: #d8e8f5;
+font-size: 12px;
+line-height: 1.6;
+}}
+
+.intel-footer {{
+color: #71849b;
+font-size: 10px;
+text-align: center;
+margin-top: 14px;
+}}
+
+</style>
+
+<div class="intel-panel">
+<div class="intel-title">🛡️ Security Intelligence</div>
+
+<div style="color:#38dba1;font-size:12px;">
+● SYSTEM ACTIVE
+</div>
+
+<hr style="border-color:#26394c;">
+
+<div class="intel-label">TOTAL SCANS</div>
+<div class="intel-value">{total_scans}</div>
+
+<br>
+
+<div class="intel-label">HIGH / CRITICAL THREATS</div>
+<div class="intel-value" style="color:#ff6474;">
+{threats_detected}
+</div>
+
+<hr style="border-color:#26394c;">
+
+<div style="color:#36ddec;font-size:13px;font-weight:700;margin-bottom:8px;">
+💡 DAILY CYBER TIP
+</div>
+
+<div class="intel-tip">
+{daily_tip}
+</div>
+
+<div class="intel-footer">
+CYBERSHIELD AI • VERSION 1.0
+</div>
+</div>
+""", unsafe_allow_html=True)
+
+# ---------------- END INTELLIGENCE PANEL ----------------
+
 
 # ---------------- MESSAGE ANALYSIS ----------------
 
@@ -608,26 +742,154 @@ def analyze_url(url):
         return None, "Unable to analyse this address."
 
 
+
 # ---------------- DASHBOARD ----------------
 
 if page == "Dashboard":
 
-    st.subheader("📊 CyberShield AI - Security Dashboard")
+    # DASHBOARD INTRODUCTION
+    st.markdown("""
+    <div class="cs-hero">
+        <div class="cs-hero-tag">🛡 CYBERSECURITY COMMAND CENTRE</div>
+        <h1>CyberShield AI Dashboard</h1>
+        <p>Monitor security checks, review risk indicators and stay
+        protected against possible online fraud.</p>
+        <div class="cs-hero-footer">
+            THINK BEFORE YOU CLICK &nbsp; • &nbsp;
+            CHECK BEFORE YOU PAY &nbsp; • &nbsp;
+            STAY PROTECTED
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.write(
-        "Welcome to CyberShield AI! "
-        "Monitor cyber fraud detection activities "
-        "and explore intelligent security tools."
-    )
+    # DASHBOARD DESIGN
+    st.markdown("""
+    <style>
+    .cs-hero {
+        padding: 28px;
+        border-radius: 20px;
+        background: linear-gradient(120deg, #102b49, #153d61, #172b50);
+        border: 1px solid rgba(34,211,238,0.35);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.20);
+        margin-bottom: 25px;
+    }
 
-    # ---------------- GET DETECTION HISTORY ----------------
+    .cs-hero-tag {
+        color: #22d3ee;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
 
+    .cs-hero h1 {
+        color: #ffffff !important;
+        font-size: 34px;
+        margin: 12px 0;
+    }
+
+    .cs-hero p {
+        color: #d5e5f5;
+        font-size: 15px;
+    }
+
+    .cs-hero-footer {
+        color: #22d3ee;
+        font-size: 11px;
+        font-weight: 800;
+        margin-top: 20px;
+        letter-spacing: 1px;
+    }
+
+    .cs-stat {
+        background: linear-gradient(145deg, #102b49, #14243e);
+        border: 1px solid rgba(34,211,238,0.25);
+        border-radius: 16px;
+        padding: 20px;
+        min-height: 125px;
+        margin-bottom: 12px;
+        transition: 0.25s ease;
+    }
+
+    .cs-stat:hover {
+        border-color: #22d3ee;
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(34,211,238,0.13);
+    }
+
+    .cs-stat-label {
+        color: #a9c5df;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .cs-stat-value {
+        color: #ffffff;
+        font-size: 32px;
+        font-weight: 800;
+        margin-top: 12px;
+    }
+
+    .cs-risk {
+        background: #10243b;
+        border-radius: 14px;
+        padding: 17px;
+        border: 1px solid rgba(255,255,255,0.09);
+        margin-bottom: 12px;
+    }
+
+    .cs-risk-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #dceafa;
+    }
+
+    .cs-risk-value {
+        font-size: 28px;
+        font-weight: 800;
+        margin-top: 8px;
+    }
+
+    .cs-feature {
+        background: linear-gradient(145deg, #102b49, #14243e);
+        border: 1px solid rgba(34,211,238,0.20);
+        border-radius: 16px;
+        padding: 20px;
+        min-height: 165px;
+        margin-bottom: 15px;
+        transition: 0.25s ease;
+    }
+
+    .cs-feature:hover {
+        transform: translateY(-4px);
+        border-color: #22d3ee;
+        box-shadow: 0 8px 22px rgba(34,211,238,0.12);
+    }
+
+    .cs-feature-icon {
+        font-size: 27px;
+    }
+
+    .cs-feature-title {
+        color: #22d3ee;
+        font-size: 17px;
+        font-weight: 800;
+        margin: 12px 0 8px 0;
+    }
+
+    .cs-feature-desc {
+        color: #c5d8eb;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    # GET DETECTION HISTORY
     message_history = st.session_state.get("message_history", [])
     url_history = st.session_state.get("url_history", [])
     upi_history = st.session_state.get("cybershield_upi_history", [])
 
-    # ---------------- CALCULATE STATISTICS ----------------
-
+    # CALCULATE STATISTICS
     total_messages = len(message_history)
     total_websites = len(url_history)
     total_upi_checks = len(upi_history)
@@ -638,7 +900,6 @@ if page == "Dashboard":
         + total_upi_checks
     )
 
-    # Combine available detection records
     all_history = (
         message_history
         + url_history
@@ -670,109 +931,172 @@ if page == "Dashboard":
         elif "LOW" in risk:
             low_risk += 1
 
-    # ---------------- DETECTION STATISTICS ----------------
-
-    st.markdown("### 📈 Detection Statistics")
+    # DETECTION STATISTICS
+    st.markdown("## 📊 Detection Statistics")
 
     col1, col2, col3, col4 = st.columns(4)
 
-    with col1:
-        st.metric("Messages Checked", total_messages)
+    statistics = [
+        ("📩", "Messages Checked", total_messages),
+        ("🌐", "Websites Checked", total_websites),
+        ("💳", "UPI Checks", total_upi_checks),
+        ("🛡️", "Total Checks", total_checks)
+    ]
 
-    with col2:
-        st.metric("Websites Checked", total_websites)
+    for column, stat in zip(
+        [col1, col2, col3, col4],
+        statistics
+    ):
 
-    with col3:
-        st.metric("UPI Checks", total_upi_checks)
+        icon, label, value = stat
 
-    with col4:
-        st.metric("Total Checks", total_checks)
+        with column:
+            st.markdown(
+                f"""
+                <div class="cs-stat">
+                    <div class="cs-stat-label">{icon} {label}</div>
+                    <div class="cs-stat-value">{value:,}</div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
 
-    # ---------------- RISK SUMMARY ----------------
+    # RISK SUMMARY
+    st.markdown("## 🚨 Risk Detection Summary")
 
-    st.markdown("### 🚨 Risk Detection Summary")
+    risk_col1, risk_col2, risk_col3 = st.columns(3)
 
-    col1, col2, col3 = st.columns(3)
+    risk_data = [
+        (risk_col1, "🔴 HIGH RISK", high_risk, "#ff5555"),
+        (risk_col2, "🟠 MEDIUM RISK", medium_risk, "#ffad42"),
+        (risk_col3, "🟢 LOW RISK", low_risk, "#20d6a2")
+    ]
 
-    with col1:
-        st.metric("🔴 High Risk", high_risk)
+    for column, label, value, color in risk_data:
 
-    with col2:
-        st.metric("🟠 Medium Risk", medium_risk)
+        with column:
+            st.markdown(
+                f"""
+                <div class="cs-risk">
+                    <div class="cs-risk-title">{label}</div>
+                    <div class="cs-risk-value" style="color:{color}">
+                        {value:,}
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
 
-    with col3:
-        st.metric("🟢 Low Risk", low_risk)
-
-    # ---------------- FRAUD DETECTION CHART ----------------
-
-    st.markdown("### 📊 Fraud Detection Overview")
-
-    suspicious = high_risk + medium_risk
+    # FRAUD DETECTION CHART
+    st.markdown("## 📈 Fraud Detection Overview")
 
     if total_checks > 0:
 
-        fig = go.Figure(
-            data=[
-                go.Pie(
-                    labels=["High Risk", "Medium Risk", "Low Risk"],
-                    values=[
-                        high_risk,
-                        medium_risk,
-                        low_risk
-                    ],
-                    hole=0.55,
-                    marker=dict(
-                        colors=[
-                            "#FF4B4B",
-                            "#FFA500",
-                            "#08B99F"
+        chart_col, summary_col = st.columns([1.4, 1])
+
+        with chart_col:
+
+            fig = go.Figure(
+                data=[
+                    go.Pie(
+                        labels=[
+                            "High Risk",
+                            "Medium Risk",
+                            "Low Risk"
                         ],
-                        line=dict(
-                            color="#0b1e38",
-                            width=3
+                        values=[
+                            high_risk,
+                            medium_risk,
+                            low_risk
+                        ],
+                        hole=0.62,
+                        marker=dict(
+                            colors=[
+                                "#ff5555",
+                                "#ffad42",
+                                "#20d6a2"
+                            ],
+                            line=dict(
+                                color="#10243b",
+                                width=3
+                            )
+                        ),
+                        textinfo="label+percent",
+                        textfont=dict(size=12),
+                        hovertemplate=(
+                            "%{label}<br>"
+                            "Checks: %{value}<br>"
+                            "Percentage: %{percent}"
+                            "<extra></extra>"
                         )
-                    ),
-                    textinfo="label+percent",
-                    hovertemplate=(
-                        "%{label}<br>"
-                        "Checks: %{value}<br>"
-                        "Percentage: %{percent}"
-                        "<extra></extra>"
                     )
-                )
-            ]
-        )
-
-        fig.update_layout(
-            height=400,
-            showlegend=True,
-            template="plotly_dark",
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            annotations=[
-                dict(
-                    text=f"<b>{total_checks}</b><br>Total Checks",
-                    x=0.5,
-                    y=0.5,
-                    font=dict(
-                        size=20,
-                        color="white"
-                    ),
-                    showarrow=False
-                )
-            ],
-            margin=dict(
-                t=30,
-                b=40,
-                l=10,
-                r=10
+                ]
             )
-        )
 
-        st.plotly_chart(
-            fig,
-            use_container_width=True
-        )
+            fig.update_layout(
+                height=390,
+                template="plotly_dark",
+                showlegend=True,
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
+                annotations=[
+                    dict(
+                        text=f"<b>{total_checks:,}</b><br>Total Checks",
+                        x=0.5,
+                        y=0.5,
+                        font=dict(size=19, color="white"),
+                        showarrow=False
+                    )
+                ],
+                margin=dict(t=25, b=25, l=10, r=10)
+            )
+
+            st.plotly_chart(
+                fig,
+                use_container_width=True
+            )
+
+        with summary_col:
+
+            st.markdown("### Security Overview")
+
+            suspicious = high_risk + medium_risk
+
+            if total_checks > 0:
+                suspicious_percentage = (
+                    suspicious / total_checks
+                ) * 100
+            else:
+                suspicious_percentage = 0
+
+            st.markdown(
+                f"""
+                <div class="cs-risk">
+                    <div class="cs-risk-title">Total Suspicious Indicators</div>
+                    <div class="cs-risk-value" style="color:#ffad42">
+                        {suspicious:,}
+                    </div>
+                    <p style="color:#a9c5df;font-size:13px">
+                        High-risk and medium-risk records combined.
+                    </p>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+            st.metric(
+                "Suspicious Indicators (%)",
+                f"{suspicious_percentage:.1f}%"
+            )
+
+            st.progress(
+                min(suspicious_percentage / 100, 1.0)
+            )
+
+            st.caption(
+                "This percentage is based on recorded risk categories, "
+                "not independently verified fraud."
+            )
 
     else:
 
@@ -781,57 +1105,44 @@ if page == "Dashboard":
             "Use the security tools to generate statistics."
         )
 
-    st.success("🛡️ CyberShield AI security dashboard is active!")
+    # ALL SECURITY TOOLS
+    st.markdown("## 🔐 All CyberShield AI Security Tools")
 
-    # ---------------- ALL SECURITY FEATURES ----------------
-
-    st.divider()
-
-    st.subheader("🔐 All CyberShield AI Security Tools")
-
-    st.write(
-        "Explore the available tools to identify "
-        "possible cyber fraud warning signs."
+    st.caption(
+        "Explore the available tools to identify possible cyber fraud warning signs."
     )
 
     dashboard_features = [
-
         (
             "📩",
             "Message Checker",
             "Analyse suspicious SMS and WhatsApp messages."
         ),
-
         (
             "🔗",
             "Link Checker",
             "Inspect website URLs for suspicious patterns."
         ),
-
         (
             "📷",
             "QR Code Checker",
             "Scan QR codes and examine their decoded links."
         ),
-
         (
             "📧",
             "Email Scanner",
             "Examine suspicious emails for possible fraud indicators."
         ),
-
         (
             "📱",
             "Phone Number Checker",
             "Check phone number formats and suspicious caller behaviour."
         ),
-
         (
             "💳",
             "UPI ID Checker",
-            "Analyse UPI ID formats and reported payment scam behaviour."
+            "Analyse UPI ID formats and suspicious patterns."
         ),
-
         (
             "🛡️",
             "Cyber Awareness",
@@ -839,13 +1150,12 @@ if page == "Dashboard":
         )
     ]
 
-    # Display three feature cards per row
     for start in range(0, len(dashboard_features), 3):
 
-        columns = st.columns(3)
+        feature_columns = st.columns(3)
 
         for column, feature in zip(
-            columns,
+            feature_columns,
             dashboard_features[start:start + 3]
         ):
 
@@ -855,10 +1165,10 @@ if page == "Dashboard":
 
                 st.markdown(
                     f"""
-                    <div class="metric-card">
-                        <h2>{icon}</h2>
-                        <h3>{title}</h3>
-                        <p>{description}</p>
+                    <div class="cs-feature">
+                        <div class="cs-feature-icon">{icon}</div>
+                        <div class="cs-feature-title">{title}</div>
+                        <div class="cs-feature-desc">{description}</div>
                     </div>
                     """,
                     unsafe_allow_html=True
@@ -868,71 +1178,60 @@ if page == "Dashboard":
         "Use the application sidebar to open each security tool."
     )
 
-    # ---------------- QUICK SECURITY TIPS ----------------
+    # QUICK SECURITY TIPS
+    st.markdown("## ⚡ Quick Security Tips")
 
-    st.divider()
+    tip_col1, tip_col2 = st.columns(2)
 
-    st.subheader("⚡ Quick Security Tips")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
+    with tip_col1:
 
         st.success(
-            "🔐 Never share your OTP, UPI PIN "
-            "or banking password."
+            "🔐 Never share your OTP, UPI PIN or banking password."
         )
 
         st.info(
-            "🔍 Always verify payment requests "
-            "before approving transactions."
+            "🔍 Always verify payment requests before approving transactions."
         )
 
-    with col2:
+    with tip_col2:
 
         st.warning(
-            "🔗 Avoid clicking unknown links "
-            "received through messages."
+            "🔗 Avoid clicking unknown links received through messages."
         )
 
         st.info(
-            "📱 Never install remote-access apps "
-            "at the request of unknown callers."
+            "📱 Never install remote-access apps at the request of unknown callers."
         )
 
-    # ---------------- HOW CYBERSHIELD AI WORKS ----------------
+    # HOW CYBERSHIELD AI WORKS
+    st.markdown("## ⚙️ How CyberShield AI Works")
 
-    st.divider()
+    with st.container(border=True):
 
-    st.subheader("⚙️ How CyberShield AI Works")
+        st.markdown("""
+        **01 — Enter:** Submit a suspicious message, website,
+        phone number or UPI ID.
 
-    st.markdown("""
-    **Step 1:** Enter a suspicious message, website,
-    phone number or UPI ID.
+        **02 — Analyse:** The selected security tool examines
+        available information and warning patterns.
 
-    **Step 2:** The selected security tool examines
-    available information and warning patterns.
+        **03 — Detect:** The system identifies possible
+        suspicious indicators.
 
-    **Step 3:** The system identifies possible
-    suspicious indicators.
+        **04 — Assess:** It calculates an explainable
+        risk assessment where supported.
 
-    **Step 4:** It calculates an explainable
-    risk assessment where supported.
+        **05 — Protect:** It displays findings and provides
+        appropriate safety recommendations.
+        """)
 
-    **Step 5:** It displays findings and provides
-    appropriate safety recommendations.
-    """)
-
-    # ---------------- SECURITY DISCLAIMER ----------------
-
-    st.divider()
-
+    # SECURITY DISCLAIMER
     st.caption(
-        "CyberShield AI is an educational cyber fraud "
-        "awareness and detection prototype. Risk scores "
-        "are not proof of fraud. Detection results depend "
-        "on available evidence and implemented checks."
+        "CyberShield AI is an educational cyber fraud awareness "
+        "and detection prototype. Risk scores are not proof of fraud. "
+        "Detection results depend on available evidence and implemented checks."
     )
+
 
 
 # ---------------- MESSAGE CHECKER ----------------
