@@ -7,9 +7,11 @@ import json
 from email import policy
 from email.parser import BytesParser
 from html import unescape
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs, unquote
 from datetime import datetime
 import phonenumbers
+import urllib.request
+import urllib.error
 # ---------------- PAGE CONFIGURATION ----------------
 
 st.set_page_config(
@@ -20,14 +22,24 @@ st.set_page_config(
 )
 
 
+
 # ==========================================================
-# CYBERSHIELD AI — ADVANCED FUTURISTIC DESIGN SYSTEM
+# CYBERSHIELD AI — ADVANCED PREMIUM GLOBAL DESIGN SYSTEM
 # ==========================================================
 
 st.markdown("""
 <style>
 
-/* ---------------- ROOT THEME ---------------- */
+/* ==========================================
+   1. PREMIUM FONT IMPORT
+========================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Archivo+Black&display=swap');
+
+
+/* ==========================================
+   2. ROOT COLOUR THEME
+========================================== */
 
 :root {
     --bg: #070B16;
@@ -41,55 +53,119 @@ st.markdown("""
     --muted: #94A3B8;
 }
 
-/* ---------------- MAIN BACKGROUND ---------------- */
+
+/* ==========================================
+   3. HIDE STREAMLIT HEADER AND TOOLBAR
+========================================== */
+
+header[data-testid="stHeader"] {
+    display: none !important;
+}
+
+div[data-testid="stToolbar"] {
+    display: none !important;
+}
+
+div[data-testid="stDecoration"] {
+    display: none !important;
+}
+
+
+/* ==========================================
+   4. MAIN APPLICATION BACKGROUND
+========================================== */
 
 .stApp {
     background:
-        radial-gradient(ellipse at 10% 5%,
-            rgba(0,217,255,0.10), transparent 35%),
-        radial-gradient(ellipse at 90% 15%,
-            rgba(168,85,247,0.10), transparent 35%),
-        linear-gradient(135deg, #070B16, #0B1426, #080E1C);
+        radial-gradient(
+            ellipse at 10% 5%,
+            rgba(0,217,255,0.10),
+            transparent 35%
+        ),
+        radial-gradient(
+            ellipse at 90% 15%,
+            rgba(168,85,247,0.10),
+            transparent 35%
+        ),
+        linear-gradient(
+            135deg,
+            #070B16,
+            #0B1426,
+            #080E1C
+        ) !important;
 
-    color: var(--text);
+    color: var(--text) !important;
+    font-family: 'Montserrat', sans-serif !important;
 }
 
-/* ---------------- PAGE LAYOUT ---------------- */
+
+/* ==========================================
+   5. PAGE LAYOUT
+========================================== */
 
 .block-container {
-    max-width: 1450px;
-    padding-top: 2rem;
-    padding-bottom: 3rem;
+    max-width: 1450px !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 3rem !important;
 }
 
-/* ---------------- TYPOGRAPHY ---------------- */
+
+/* ==========================================
+   6. GLOBAL TYPOGRAPHY
+========================================== */
+
+html,
+body,
+.stApp,
+.stApp p,
+.stApp li,
+.stApp label,
+.stApp input,
+.stApp textarea,
+.stApp button,
+.stApp [data-testid="stMarkdownContainer"] {
+    font-family: 'Montserrat', sans-serif !important;
+}
 
 h1 {
+    font-family: 'Archivo Black', sans-serif !important;
     color: #FFFFFF !important;
-    font-weight: 800 !important;
-    letter-spacing: -1px;
+    font-weight: 400 !important;
+    letter-spacing: 0.3px !important;
 }
 
-h2, h3 {
+h2, h3, h4, h5, h6 {
+    font-family: 'Montserrat', sans-serif !important;
     color: var(--cyan) !important;
-    font-weight: 700 !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.4px !important;
 }
 
 p, li, label {
     color: #D5E2F5;
+    font-weight: 500;
 }
 
-small, .stCaption {
+small,
+.stCaption {
     color: var(--muted) !important;
 }
 
-/* ---------------- ANIMATIONS ---------------- */
+strong, b {
+    font-weight: 800 !important;
+}
+
+
+/* ==========================================
+   7. ANIMATIONS
+========================================== */
 
 @keyframes pageReveal {
     from {
         opacity: 0;
         transform: translateY(18px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -97,15 +173,24 @@ small, .stCaption {
 }
 
 @keyframes gradientFlow {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
 }
 
 @keyframes cyanGlow {
     0%, 100% {
         box-shadow: 0 0 8px rgba(0,217,255,0.08);
     }
+
     50% {
         box-shadow: 0 0 19px rgba(0,217,255,0.20);
     }
@@ -115,7 +200,10 @@ section.main > div {
     animation: pageReveal 0.65s ease both;
 }
 
-/* ---------------- SIDEBAR ---------------- */
+
+/* ==========================================
+   8. SIDEBAR
+========================================== */
 
 section[data-testid="stSidebar"] {
     background: linear-gradient(
@@ -128,16 +216,27 @@ section[data-testid="stSidebar"] {
 }
 
 section[data-testid="stSidebar"] > div {
-    background: transparent;
+    background: transparent !important;
+}
+
+section[data-testid="stSidebar"] * {
+    font-family: 'Montserrat', sans-serif !important;
 }
 
 section[data-testid="stSidebar"] h1,
 section[data-testid="stSidebar"] h2 {
     color: var(--cyan) !important;
+    font-weight: 900 !important;
+}
+
+section[data-testid="stSidebar"] p {
+    color: #D5E2F5 !important;
+    font-weight: 600 !important;
 }
 
 section[data-testid="stSidebar"] button {
     border-radius: 10px;
+    font-weight: 700 !important;
     transition: all 0.25s ease;
 }
 
@@ -146,7 +245,10 @@ section[data-testid="stSidebar"] button:hover {
     transform: translateX(4px);
 }
 
-/* ---------------- BUTTONS ---------------- */
+
+/* ==========================================
+   9. BUTTONS
+========================================== */
 
 .stButton > button,
 .stDownloadButton > button {
@@ -155,22 +257,25 @@ section[data-testid="stSidebar"] button:hover {
         #087DAF,
         #2563EB,
         #7544CF
-    );
+    ) !important;
 
     background-size: 200% 200%;
-    color: #FFFFFF !important;
-    border: 1px solid rgba(0,217,255,0.35);
-    border-radius: 11px;
-    font-weight: 700;
-    min-height: 43px;
 
+    color: #FFFFFF !important;
+    border: 1px solid rgba(0,217,255,0.35) !important;
+    border-radius: 11px !important;
+
+    font-family: 'Montserrat', sans-serif !important;
+    font-weight: 800 !important;
+
+    min-height: 43px;
     transition: all 0.3s ease;
 }
 
 .stButton > button:hover,
 .stDownloadButton > button:hover {
     background-position: 100% 50%;
-    border-color: var(--cyan);
+    border-color: var(--cyan) !important;
     box-shadow: 0 0 18px rgba(0,217,255,0.30);
     transform: translateY(-3px);
 }
@@ -179,15 +284,23 @@ section[data-testid="stSidebar"] button:hover {
     transform: scale(0.97);
 }
 
-/* ---------------- INPUT FIELDS ---------------- */
+
+/* ==========================================
+   10. INPUT FIELDS
+========================================== */
 
 .stTextInput input,
 .stTextArea textarea,
 .stNumberInput input {
     background: #111D31 !important;
     color: #FFFFFF !important;
+
     border: 1px solid rgba(0,217,255,0.23) !important;
     border-radius: 10px !important;
+
+    font-family: 'Montserrat', sans-serif !important;
+    font-weight: 500 !important;
+
     transition: all 0.25s ease;
 }
 
@@ -198,15 +311,29 @@ section[data-testid="stSidebar"] button:hover {
     box-shadow: 0 0 13px rgba(0,217,255,0.20) !important;
 }
 
-/* ---------------- SELECT BOXES ---------------- */
-
-div[data-baseweb="select"] > div {
-    background: #111D31;
-    border-color: rgba(0,217,255,0.25);
-    border-radius: 10px;
+.stTextInput label,
+.stTextArea label,
+.stSelectbox label,
+.stMultiSelect label {
+    color: #D5E2F5 !important;
+    font-weight: 700 !important;
 }
 
-/* ---------------- METRIC CARDS ---------------- */
+
+/* ==========================================
+   11. SELECT BOXES
+========================================== */
+
+div[data-baseweb="select"] > div {
+    background: #111D31 !important;
+    border-color: rgba(0,217,255,0.25) !important;
+    border-radius: 10px !important;
+}
+
+
+/* ==========================================
+   12. METRIC CARDS
+========================================== */
 
 div[data-testid="stMetric"] {
     background: linear-gradient(
@@ -231,14 +358,18 @@ div[data-testid="stMetric"]:hover {
 
 div[data-testid="stMetricLabel"] {
     color: var(--muted) !important;
+    font-weight: 700 !important;
 }
 
 div[data-testid="stMetricValue"] {
     color: #FFFFFF !important;
-    font-weight: 800;
+    font-weight: 900 !important;
 }
 
-/* ---------------- CUSTOM FEATURE CARDS ---------------- */
+
+/* ==========================================
+   13. CUSTOM FEATURE CARDS
+========================================== */
 
 .metric-card {
     min-height: 190px;
@@ -274,6 +405,7 @@ div[data-testid="stMetricValue"] {
 }
 
 .metric-card h2 {
+    font-family: 'Archivo Black', sans-serif !important;
     font-size: 34px;
     margin: 0 0 10px 0;
 }
@@ -282,6 +414,7 @@ div[data-testid="stMetricValue"] {
     color: var(--cyan) !important;
     font-size: 18px;
     margin: 0 0 9px 0;
+    font-weight: 900 !important;
 }
 
 .metric-card p {
@@ -290,7 +423,10 @@ div[data-testid="stMetricValue"] {
     line-height: 1.6;
 }
 
-/* ---------------- RESULT CARDS ---------------- */
+
+/* ==========================================
+   14. RESULT CARDS
+========================================== */
 
 .result-card {
     background: linear-gradient(
@@ -313,14 +449,20 @@ div[data-testid="stMetricValue"] {
     box-shadow: 0 8px 24px rgba(0,217,255,0.13);
 }
 
-/* ---------------- ALERTS ---------------- */
+
+/* ==========================================
+   15. ALERTS
+========================================== */
 
 div[data-testid="stAlert"] {
     border-radius: 12px;
     animation: pageReveal 0.5s ease both;
 }
 
-/* ---------------- EXPANDERS ---------------- */
+
+/* ==========================================
+   16. EXPANDERS
+========================================== */
 
 details {
     background: rgba(16,26,45,0.75);
@@ -334,10 +476,15 @@ details[open] {
     box-shadow: 0 5px 20px rgba(0,217,255,0.08);
 }
 
-/* ---------------- TABS ---------------- */
+
+/* ==========================================
+   17. TABS
+========================================== */
 
 button[data-baseweb="tab"] {
     color: #AFC1D8;
+    font-family: 'Montserrat', sans-serif !important;
+    font-weight: 800 !important;
     transition: all 0.25s ease;
 }
 
@@ -350,7 +497,10 @@ button[data-baseweb="tab"][aria-selected="true"] {
     border-bottom-color: var(--cyan) !important;
 }
 
-/* ---------------- PROGRESS BAR ---------------- */
+
+/* ==========================================
+   18. PROGRESS BAR
+========================================== */
 
 .stProgress > div > div > div {
     background: linear-gradient(
@@ -359,10 +509,26 @@ button[data-baseweb="tab"][aria-selected="true"] {
         #367BFF,
         #A855F7
     );
+
     transition: width 0.5s ease;
 }
 
-/* ---------------- DATA TABLES ---------------- */
+
+/* ==========================================
+   19. FILE UPLOADER
+========================================== */
+
+div[data-testid="stFileUploader"] {
+    background: #111D31;
+    border: 1px dashed rgba(0,217,255,0.4);
+    border-radius: 12px;
+    padding: 10px;
+}
+
+
+/* ==========================================
+   20. DATA TABLES
+========================================== */
 
 div[data-testid="stDataFrame"] {
     border: 1px solid rgba(0,217,255,0.20);
@@ -370,13 +536,19 @@ div[data-testid="stDataFrame"] {
     overflow: hidden;
 }
 
-/* ---------------- DIVIDERS ---------------- */
+
+/* ==========================================
+   21. DIVIDERS
+========================================== */
 
 hr {
     border-color: rgba(0,217,255,0.17);
 }
 
-/* ---------------- SCROLLBAR ---------------- */
+
+/* ==========================================
+   22. SCROLLBAR
+========================================== */
 
 ::-webkit-scrollbar {
     width: 7px;
@@ -391,12 +563,19 @@ hr {
     border-radius: 10px;
 }
 
-/* ---------------- RESPONSIVE MOBILE DESIGN ---------------- */
+::-webkit-scrollbar-thumb:hover {
+    background: #00D9FF;
+}
+
+
+/* ==========================================
+   23. RESPONSIVE MOBILE DESIGN
+========================================== */
 
 @media (max-width: 768px) {
 
     .block-container {
-        padding: 1rem 0.8rem 2rem 0.8rem;
+        padding: 1rem 0.8rem 2rem 0.8rem !important;
     }
 
     h1 {
@@ -417,9 +596,13 @@ hr {
     }
 }
 
-/* ---------------- ACCESSIBILITY ---------------- */
+
+/* ==========================================
+   24. ACCESSIBILITY
+========================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
@@ -433,8 +616,9 @@ hr {
 """, unsafe_allow_html=True)
 
 # ==========================================================
-# END OF CYBERSHIELD AI DESIGN SYSTEM
+# END OF CYBERSHIELD AI GLOBAL DESIGN SYSTEM
 # ==========================================================
+
 
 
 # ---------------- HEADER ----------------
@@ -600,65 +784,264 @@ CYBERSHIELD AI • VERSION 1.0
 
 # ---------------- MESSAGE ANALYSIS ----------------
 
+
+# ---------------- MESSAGE ANALYSIS ----------------
+
+MESSAGE_PATTERNS = {
+    "OTP, PIN or password theft": [
+        r"\botp\b", r"\bone time password\b", r"\bshare.{0,20}(?:otp|pin|password)\b",
+        r"\b(?:enter|send|provide|confirm).{0,20}(?:otp|pin|password)\b",
+        r"\b(?:cvv|card number|expiry date)\b"
+    ],
+
+    "Bank account impersonation": [
+        r"\b(?:bank|banking).{0,30}(?:blocked|suspended|closed|frozen|expired)\b",
+        r"\b(?:kyc|re-kyc).{0,30}(?:update|verify|complete|expire)\b",
+        r"\baccount.{0,25}(?:block|suspend|freeze|close)\b",
+        r"\b(?:sbi|hdfc|icici|axis|canara|kotak).{0,30}(?:verify|update|blocked)\b"
+    ],
+
+    "UPI and payment fraud": [
+        r"\bupi\b", r"\bcollect request\b", r"\bscan.{0,20}qr\b",
+        r"\breceive.{0,20}money\b", r"\bpay.{0,20}(?:fee|charge|tax)\b",
+        r"\b(?:send|transfer|deposit).{0,25}(?:money|amount|payment)\b",
+        r"\b(?:upi pin|payment pin)\b"
+    ],
+
+    "Phishing and fake login": [
+        r"\bclick.{0,20}(?:link|here|below)\b",
+        r"\bverify.{0,20}(?:account|identity|details)\b",
+        r"\blogin.{0,20}(?:here|below|immediately)\b",
+        r"\baccount verification\b", r"\bupdate your details\b"
+    ],
+
+    "Identity and personal data theft": [
+        r"\b(?:aadhaar|pan card|passport).{0,30}(?:send|upload|verify|share)\b",
+        r"\b(?:identity|personal details).{0,25}(?:verify|submit|share)\b",
+        r"\bdate of birth\b", r"\bidentity proof\b"
+    ],
+
+    "Remote access and screen-sharing scams": [
+        r"\b(?:install|download).{0,25}(?:anydesk|teamviewer|remote access)\b",
+        r"\b(?:screen share|remote access|screen control)\b",
+        r"\b(?:grant|allow).{0,20}(?:access|control)\b"
+    ],
+
+    "Fake government or police messages": [
+        r"\b(?:police|cbi|customs|court|government).{0,35}(?:notice|case|arrest|fine|verify)\b",
+        r"\b(?:digital arrest|legal notice|arrest warrant)\b",
+        r"\bgovernment.{0,25}(?:scheme|subsidy|benefit)\b"
+    ],
+
+    "Fake customer care": [
+        r"\b(?:customer care|customer support|helpline).{0,30}(?:call|contact|number)\b",
+        r"\bcall.{0,20}(?:customer care|support team)\b",
+        r"\b(?:refund|complaint).{0,25}(?:support|agent|number)\b"
+    ],
+
+    "Job and recruitment fraud": [
+        r"\b(?:job|work|employment).{0,30}(?:registration fee|deposit|payment)\b",
+        r"\b(?:work from home|part time job).{0,35}(?:earn|income|fee|deposit)\b",
+        r"\b(?:interview|selection).{0,25}(?:fee|payment)\b",
+        r"\bguaranteed job\b", r"\bjob offer.{0,20}fee\b"
+    ],
+
+    "Investment and trading fraud": [
+        r"\b(?:guaranteed|fixed).{0,20}(?:profit|return)\b",
+        r"\bdouble your money\b", r"\bhigh returns\b",
+        r"\b(?:investment|trading|crypto).{0,30}(?:guaranteed|risk free|deposit)\b",
+        r"\b(?:forex|stock tips|crypto signals)\b"
+    ],
+
+    "Lottery and prize fraud": [
+        r"\b(?:you have won|you won|lucky winner)\b",
+        r"\b(?:lottery|jackpot|prize money|free gift)\b",
+        r"\bclaim.{0,20}(?:prize|reward|gift)\b",
+        r"\bwinning amount\b"
+    ],
+
+    "Loan and credit fraud": [
+        r"\binstant loan\b", r"\bloan approved\b",
+        r"\b(?:loan|credit).{0,30}(?:processing fee|advance fee|deposit)\b",
+        r"\bno documents required\b", r"\bguaranteed loan\b"
+    ],
+
+    "Delivery and courier scams": [
+        r"\b(?:parcel|package|courier).{0,30}(?:held|blocked|failed|customs|address)\b",
+        r"\bdelivery.{0,25}(?:fee|payment|confirm|failed)\b",
+        r"\btrack your parcel\b"
+    ],
+
+    "Shopping and refund fraud": [
+        r"\brefund.{0,25}(?:pending|failed|claim|process)\b",
+        r"\border.{0,25}(?:cancelled|blocked|refund)\b",
+        r"\b(?:cashback|discount).{0,25}(?:claim|link|verify)\b"
+    ],
+
+    "Subscription and account renewal scams": [
+        r"\bsubscription.{0,25}(?:expired|renew|payment|cancel)\b",
+        r"\bauto.?debit\b", r"\baccount.{0,20}renewal\b",
+        r"\bservice.{0,20}(?:suspended|disconnected)\b"
+    ],
+
+    "Advance fee requests": [
+        r"\bprocessing fee\b", r"\bregistration fee\b",
+        r"\bsecurity deposit\b", r"\badvance payment\b",
+        r"\bpay.{0,20}(?:tax|fee|charge).{0,20}to claim\b"
+    ],
+
+    "Charity and donation impersonation": [
+        r"\b(?:donate|donation).{0,30}(?:urgent|transfer|upi|payment)\b",
+        r"\bcharity.{0,25}(?:fund|donate|payment)\b",
+        r"\bemergency relief fund\b"
+    ],
+
+    "Emergency money requests": [
+        r"\b(?:friend|family|relative).{0,30}(?:accident|hospital|emergency)\b",
+        r"\bsend money urgently\b",
+        r"\bneed money immediately\b"
+    ],
+
+    "Threats and intimidation": [
+        r"\b(?:account|card|sim).{0,25}(?:blocked|suspended|terminated)\b",
+        r"\b(?:legal action|arrest|penalty|fine).{0,30}(?:pay|immediately|today)\b",
+        r"\blast warning\b", r"\bfinal notice\b"
+    ],
+
+    "Suspicious links": [
+        r"https?://\S+",
+        r"\bbit\.ly/\S*", r"\btinyurl\.com/\S*",
+        r"\bcutt\.ly/\S*", r"\bt\.co/\S*",
+        r"\bclick here\b", r"\bopen this link\b"
+    ],
+
+    "Urgency and psychological pressure": [
+        r"\bimmediately\b", r"\bwithin \d+ hours?\b",
+        r"\bact now\b", r"\burgent\b",
+        r"\bexpires today\b", r"\bdo not delay\b",
+        r"\blimited time\b"
+    ],
+
+    "Secrecy and manipulation": [
+        r"\bdo not tell anyone\b", r"\bkeep this secret\b",
+        r"\bdo not inform your bank\b",
+        r"\bdo not contact customer care\b",
+        r"\bdo not share this message\b"
+    ],
+
+    "Suspicious contact and impersonation": [
+        r"\bnew number\b", r"\bchanged my number\b",
+        r"\bpretending to be\b", r"\bofficial representative\b",
+        r"\bverify this sender\b"
+    ]
+}
+
+
 def analyze_message(message):
 
-    text = message.lower()
+    if not message or not message.strip():
+        return []
+
+    text = re.sub(r"\s+", " ", message.lower()).strip()
 
     warning_signs = []
 
-    patterns = {
-        "Urgent action or threats": [
-            "urgent", "immediately", "blocked",
-            "suspended", "expire", "last warning",
-            "within 24 hours"
-        ],
-        "Requests for sensitive information": [
-            "otp", "password", "pin",
-            "cvv", "bank details", "card details"
-        ],
-        "Suspicious payment requests": [
-            "send money", "transfer money",
-            "payment required", "collect request",
-            "claim your prize", "processing fee"
-        ],
-        "Suspicious rewards or offers": [
-            "free gift", "lottery", "won a prize",
-            "cashback", "lucky winner", "reward"
-        ],
-        "Suspicious links": [
-            "http://", "bit.ly", "tinyurl",
-            "click here", "verify account"
-        ],
-        "Impersonation or authority claims": [
-            "bank officer", "customer care",
-            "police", "government official",
-            "account department"
-        ]
-    }
+    for category, patterns in MESSAGE_PATTERNS.items():
 
-    for category, keywords in patterns.items():
-        found = [word for word in keywords if word in text]
+        found = []
+
+        for pattern in patterns:
+            matches = re.finditer(pattern, text, re.IGNORECASE)
+
+            for match in matches:
+                phrase = match.group(0).strip()
+
+                if phrase and phrase not in found:
+                    found.append(phrase)
 
         if found:
-            warning_signs.append(
-                (category, found)
-            )
+            warning_signs.append((category, found))
 
     return warning_signs
 
 
 def get_message_level(warnings):
 
-    if len(warnings) >= 3:
+    if not warnings:
+        return "NO OBVIOUS WARNING SIGNS", "🟢"
+
+    categories = {category for category, found in warnings}
+
+    high_risk_categories = {
+        "OTP, PIN or password theft",
+        "UPI and payment fraud",
+        "Identity and personal data theft",
+        "Remote access and screen-sharing scams",
+        "Phishing and fake login",
+        "Bank account impersonation",
+        "Fake government or police messages"
+    }
+
+    high_risk_found = categories.intersection(high_risk_categories)
+
+    if len(high_risk_found) >= 1 and len(categories) >= 2:
         return "HIGH RISK", "🔴"
 
-    elif len(warnings) >= 1:
-        return "SUSPICIOUS", "🟡"
+    if len(categories) >= 3:
+        return "HIGH RISK", "🔴"
 
-    return "NO OBVIOUS WARNING SIGNS", "🟢"
+    return "SUSPICIOUS", "🟡"
 
 
 # ---------------- URL ANALYSIS ----------------
+
+# ---------------- URL ANALYSIS ----------------
+
+def check_google_safe_browsing(url):
+    try:
+        api_key = st.secrets["google"]["safe_browsing_api_key"]
+
+        api_url = (
+            "https://safebrowsing.googleapis.com/v4/"
+            "threatMatches:find?key=" + api_key
+        )
+
+        payload = {
+            "client": {
+                "clientId": "CyberShieldAI",
+                "clientVersion": "1.0"
+            },
+            "threatInfo": {
+                "threatTypes": [
+                    "MALWARE",
+                    "SOCIAL_ENGINEERING",
+                    "UNWANTED_SOFTWARE",
+                    "POTENTIALLY_HARMFUL_APPLICATION"
+                ],
+                "platformTypes": ["ANY_PLATFORM"],
+                "threatEntryTypes": ["URL"],
+                "threatEntries": [{"url": url}]
+            }
+        }
+
+        data = json.dumps(payload).encode("utf-8")
+
+        request = urllib.request.Request(
+            api_url,
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST"
+        )
+
+        with urllib.request.urlopen(request, timeout=10) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+        return bool(result.get("matches")), None
+
+    except Exception as error:
+        return None, str(error)
+
+
 
 def analyze_url(url):
 
@@ -678,6 +1061,22 @@ def analyze_url(url):
 
         if not domain:
             return None, "Please enter a valid website address."
+
+        # Google Safe Browsing API check
+        is_unsafe, api_error = check_google_safe_browsing(cleaned_url)
+
+        if is_unsafe is True:
+            warnings.append(
+                "Google Safe Browsing identified this URL as potentially unsafe."
+            )
+
+        elif is_unsafe is None:
+            warnings.append(
+                "Google Safe Browsing check could not be completed. "
+                "The URL has not been verified by Google."
+            )
+
+        # Existing local security checks
 
         if parsed.scheme != "https":
             warnings.append(
@@ -740,7 +1139,6 @@ def analyze_url(url):
 
     except Exception:
         return None, "Unable to analyse this address."
-
 
 
 # ---------------- DASHBOARD ----------------
@@ -1396,6 +1794,7 @@ elif page == "Message Checker":
     else:
 
         st.info("No message detection history available yet.")
+
 # ---------------- LINK CHECKER ----------------
 
 elif page == "Link Checker":
@@ -1420,7 +1819,6 @@ elif page == "Link Checker":
         warnings, error = analyze_url(url)
 
         if error:
-
             st.error(error)
 
         else:
@@ -1442,25 +1840,37 @@ elif page == "Link Checker":
 
             is_shortened = hostname.lower() in shortened_domains
 
+            # Check Google Safe Browsing result
+            google_unsafe = any(
+                "Google Safe Browsing identified" in warning
+                for warning in warnings
+            )
+
+            google_check_failed = any(
+                "Google Safe Browsing check could not be completed"
+                in warning
+                for warning in warnings
+            )
+
             # Calculate risk score
-            risk_score = min(len(warnings) * 15, 75)
+            if google_unsafe:
+                risk_score = 100
+            else:
+                risk_score = min(len(warnings) * 15, 75)
 
-            if is_shortened:
-                risk_score += 20
+                if is_shortened:
+                    risk_score += 20
 
-            risk_score = min(risk_score, 100)
+                risk_score = min(risk_score, 100)
 
             # Risk classification
-            if risk_score >= 70:
-
+            if google_unsafe or risk_score >= 70:
                 risk_level = "HIGH RISK"
 
             elif risk_score >= 30:
-
                 risk_level = "MEDIUM RISK"
 
             else:
-
                 risk_level = "LOW RISK"
 
             # Display results
@@ -1475,63 +1885,75 @@ elif page == "Link Checker":
 
             st.progress(risk_score / 100)
 
-            if risk_level == "HIGH RISK":
+            if google_unsafe:
+                st.error(
+                    "🔴 HIGH RISK - Google Safe Browsing identified "
+                    "this URL as potentially unsafe!"
+                )
 
+            elif risk_level == "HIGH RISK":
                 st.error(
                     "🔴 HIGH RISK - Suspicious website indicators detected!"
                 )
 
             elif risk_level == "MEDIUM RISK":
-
                 st.warning(
                     "🟠 MEDIUM RISK - Check this website carefully."
                 )
 
             else:
-
                 st.success(
                     "🟢 LOW RISK - Few basic warning signs detected."
+                )
+
+            # Google API status
+            st.markdown("### 🌐 Google Safe Browsing Status")
+
+            if google_unsafe:
+                st.error("Unsafe URL match reported by Google.")
+
+            elif google_check_failed:
+                st.warning(
+                    "Google Safe Browsing could not complete the check. "
+                    "This URL has not been verified by Google."
+                )
+
+            else:
+                st.success(
+                    "No matching threat was reported by Google Safe Browsing."
                 )
 
             # Security indicators
             st.markdown("### 🔍 Security Indicators")
 
             if is_shortened:
-
                 st.warning("⚠️ Shortened URL detected.")
 
             if re.match(
                 r"^\d{1,3}(\.\d{1,3}){3}$",
                 hostname
             ):
-
                 st.warning(
                     "⚠️ Website uses an IP address instead of a domain name."
                 )
 
             if parsed_url.scheme.lower() == "https":
-
                 st.success("🔒 HTTPS connection detected.")
 
             else:
-
                 st.warning("⚠️ HTTPS is not used.")
 
             if "@" in url:
-
                 st.warning("⚠️ URL contains an @ symbol.")
 
             # Detected warnings
             if warnings:
-
                 st.markdown("### ⚠️ Detected Warning Signs")
 
                 for warning in warnings:
-
                     st.write("⚠️ " + warning)
 
             else:
-
                 st.info(
                     "No basic URL warning patterns were identified."
                 )
@@ -1578,37 +2000,41 @@ elif page == "Link Checker":
         st.info("No website detection history available yet.")
 
     st.info("""
-    Important: This checker performs basic pattern analysis.
-    It does not visit the website or guarantee that a website is safe.
+    Important: This checker performs basic pattern analysis
+    and checks URLs against Google Safe Browsing when available.
+    A clean result does not guarantee that a website is safe.
     HTTPS does not guarantee that a website is trustworthy.
     """)
- # ---------------- QR CODE CHECKER ----------------
+
+ 
+
+# ---------------- QR CODE CHECKER ----------------
 
 elif page == "QR Code Checker":
 
-    st.subheader("📷 QR Code Checker")
+    st.subheader("📷 Advanced QR Code Security Analyzer")
 
     st.write(
-        "Upload a QR code image to decode its contents "
-        "and inspect possible URL warning signs."
+        "Identify QR types, extract payment information, "
+        "inspect encoded owner details and analyse security risks."
     )
 
     uploaded_file = st.file_uploader(
-        "Upload a QR code image",
+        "Upload QR Code Image",
         type=["png", "jpg", "jpeg", "bmp", "webp"],
         key="qr_code_upload"
     )
 
     if uploaded_file is not None:
 
-        # Read the uploaded image using OpenCV
+        # Read QR image
         image_bytes = uploaded_file.getvalue()
         image_array = np.frombuffer(image_bytes, dtype=np.uint8)
         image = cv2.imdecode(image_array, cv2.IMREAD_COLOR)
 
         if image is None:
 
-            st.error("Unable to read this image. Please try another image.")
+            st.error("Unable to read the image.")
 
         else:
 
@@ -1618,28 +2044,193 @@ elif page == "QR Code Checker":
             if not decoded_text:
 
                 st.warning(
-                    "No readable QR code was detected. "
-                    "Try a clearer, well-lit image."
+                    "No readable QR code detected. "
+                    "Try a clearer image."
                 )
 
             else:
 
+                decoded_text = decoded_text.strip()
+
+                parsed = urlparse(decoded_text)
+                scheme = parsed.scheme.lower()
+                content_lower = decoded_text.lower()
+
                 st.success("QR code decoded successfully.")
 
-                st.markdown("### Extracted Content")
-                st.code(decoded_text)
+                # ---------------- QR TYPE DETECTION ----------------
 
-                # Detect whether the decoded content is a URL
-                parsed_content = urlparse(decoded_text)
+                st.markdown("## 🔍 QR Identification")
 
-                is_url = (
-                    parsed_content.scheme.lower() in ("http", "https")
-                    and bool(parsed_content.hostname)
+                is_upi = (
+                    scheme == "upi"
+                    and (
+                        parsed.netloc.lower() == "pay"
+                        or parsed.path.strip("/").lower() == "pay"
+                    )
                 )
 
-                if is_url:
+                is_url = (
+                    scheme in ["http", "https"]
+                    and bool(parsed.hostname)
+                )
 
-                    st.markdown("### 🔍 URL Risk Analysis")
+                is_wifi = content_lower.startswith("wifi:")
+                is_vcard = (
+                    "begin:vcard" in content_lower
+                    or content_lower.startswith("mecard:")
+                )
+                is_email = scheme == "mailto"
+                is_phone = scheme == "tel"
+                is_sms = (
+                    scheme == "sms"
+                    or content_lower.startswith("smsto:")
+                )
+                is_location = scheme == "geo"
+
+                # ---------------- UPI PAYMENT QR ----------------
+
+                if is_upi:
+
+                    st.success("💳 UPI PAYMENT QR DETECTED")
+
+                    upi_data = parse_qs(parsed.query)
+
+                    upi_id = upi_data.get("pa", [""])[0]
+                    payee_name = upi_data.get("pn", [""])[0]
+                    amount = upi_data.get("am", [""])[0]
+                    currency = upi_data.get("cu", ["INR"])[0]
+                    note = upi_data.get("tn", [""])[0]
+                    merchant_code = upi_data.get("mc", [""])[0]
+                    transaction_reference = upi_data.get("tr", [""])[0]
+
+                    st.markdown("### 👤 Recipient Information")
+
+                    st.write(
+                        "**Payee / Merchant Name:**",
+                        unquote(payee_name) if payee_name else "Not provided"
+                    )
+
+                    st.write(
+                        "**UPI ID:**",
+                        unquote(upi_id) if upi_id else "Not provided"
+                    )
+
+                    st.write(
+                        "**Merchant Category Code:**",
+                        merchant_code or "Not provided"
+                    )
+
+                    st.markdown("### 💰 Payment Information")
+
+                    st.write(
+                        "**Amount:**",
+                        f"{amount} {currency}" if amount else "Not specified"
+                    )
+
+                    st.write(
+                        "**Payment Note:**",
+                        unquote(note) if note else "Not provided"
+                    )
+
+                    st.write(
+                        "**Transaction Reference:**",
+                        transaction_reference or "Not provided"
+                    )
+
+                    st.markdown("### 📱 Payment Compatibility")
+
+                    st.info(
+                        "This is a UPI-compatible payment QR. "
+                        "It may be usable with PhonePe, Google Pay, "
+                        "Paytm and other supported UPI applications. "
+                        "The originating app cannot be confirmed "
+                        "from a generic UPI QR."
+                    )
+
+                    # Basic UPI format validation
+                    st.markdown("### 🛡️ UPI Security Analysis")
+
+                    upi_valid = (
+                        bool(upi_id)
+                        and bool(re.fullmatch(
+                            r"[^@\s]+@[^@\s]+",
+                            unquote(upi_id)
+                        ))
+                    )
+
+                    if not upi_id:
+
+                        st.error(
+                            "UPI recipient ID is missing."
+                        )
+
+                    elif not upi_valid:
+
+                        st.warning(
+                            "UPI ID has an unusual format. "
+                            "Verify it independently."
+                        )
+
+                    else:
+
+                        st.info(
+                            "UPI ID format detected. "
+                            "This does not verify account ownership."
+                        )
+
+                    if not payee_name:
+
+                        st.warning(
+                            "No recipient name is encoded in this QR."
+                        )
+
+                    if amount:
+
+                        try:
+                            payment_amount = float(amount)
+
+                            if payment_amount <= 0:
+                                st.warning(
+                                    "The encoded payment amount "
+                                    "is invalid or unusual."
+                                )
+
+                        except ValueError:
+
+                            st.warning(
+                                "The encoded payment amount "
+                                "could not be interpreted."
+                            )
+
+                    st.warning(
+                        "Always compare the recipient name and amount "
+                        "inside your trusted payment app before paying."
+                    )
+
+                    st.error(
+                        "Never enter your UPI PIN to receive money. "
+                        "CyberShield AI never initiates payments."
+                    )
+
+                    st.caption(
+                        "Recipient information is extracted from QR data "
+                        "and is not independently verified."
+                    )
+
+                # ---------------- WEBSITE QR ----------------
+
+                elif is_url:
+
+                    st.success("🌐 WEBSITE QR DETECTED")
+
+                    st.markdown("### Website Information")
+
+                    st.write("**Domain:**", parsed.hostname)
+                    st.write("**Protocol:**", scheme.upper())
+                    st.code(decoded_text)
+
+                    st.markdown("### 🔍 Website Security Analysis")
 
                     warnings, error = analyze_url(decoded_text)
 
@@ -1649,67 +2240,267 @@ elif page == "QR Code Checker":
 
                     else:
 
-                        risk_score = min(len(warnings) * 20, 100)
+                        google_unsafe = any(
+                            "Google Safe Browsing identified" in warning
+                            for warning in warnings
+                        )
 
-                        # Add extra checks for suspicious URL patterns
-                        parsed_url = urlparse(decoded_text)
-                        hostname = (parsed_url.hostname or "").lower()
-                        path_and_query = (
-                            parsed_url.path + " " + parsed_url.query
-                        ).lower()
+                        google_failed = any(
+                            "Google Safe Browsing check could not be completed"
+                            in warning
+                            for warning in warnings
+                        )
 
-                        if parsed_url.scheme.lower() == "http":
-                            risk_score += 20
+                        # Avoid counting API failure as a threat
+                        local_warnings = [
+                            warning for warning in warnings
+                            if "Google Safe Browsing check could not be completed"
+                            not in warning
+                        ]
 
-                        if re.search(r"\d+\.\d+\.\d+\.\d+", hostname):
-                            risk_score += 30
+                        if google_unsafe:
 
-                        if any(word in path_and_query for word in [
-                            "login", "verify", "password", "account"
-                        ]):
-                            risk_score += 20
+                            risk_score = 100
 
-                        risk_score = min(risk_score, 100)
-
-                        if risk_score >= 60:
-                            risk_level = "HIGH RISK"
-                            st.error("🔴 HIGH RISK")
-                        elif risk_score >= 20:
-                            risk_level = "MEDIUM RISK"
-                            st.warning("🟠 MEDIUM RISK")
                         else:
+
+                            risk_score = min(
+                                len(local_warnings) * 15,
+                                75
+                            )
+
+                        if risk_score >= 70:
+
+                            risk_level = "HIGH RISK"
+
+                        elif risk_score >= 30:
+
+                            risk_level = "MEDIUM RISK"
+
+                        else:
+
                             risk_level = "LOW RISK"
+
+                        st.metric(
+                            "Website Risk Score",
+                            f"{risk_score}/100"
+                        )
+
+                        st.progress(risk_score / 100)
+
+                        if google_unsafe:
+
+                            st.error(
+                                "🔴 HIGH RISK - Google Safe Browsing "
+                                "identified this URL as potentially unsafe."
+                            )
+
+                        elif risk_level == "HIGH RISK":
+
+                            st.error("🔴 HIGH RISK")
+
+                        elif risk_level == "MEDIUM RISK":
+
+                            st.warning("🟠 MEDIUM RISK")
+
+                        else:
+
                             st.success("🟢 LOW RISK")
 
-                        st.write(f"Risk score: {risk_score}/100")
+                        if google_failed:
 
-                        if warnings:
+                            st.warning(
+                                "Google Safe Browsing could not complete "
+                                "the check. The URL is unverified."
+                            )
 
-                            st.markdown("#### Warning Signs")
+                        if local_warnings:
 
-                            for warning in warnings:
-                                st.write(f"⚠️ {warning}")
+                            st.markdown("### ⚠️ Warning Signs")
+
+                            for warning in local_warnings:
+
+                                st.write("⚠️ " + warning)
 
                         else:
 
                             st.info(
-                                "No basic URL warning patterns were found. "
-                                "This does not guarantee the URL is safe."
+                                "No basic URL warning patterns detected. "
+                                "This does not guarantee safety."
                             )
+
+                # ---------------- WIFI QR ----------------
+
+                elif is_wifi:
+
+                    st.success("📶 WI-FI QR CODE DETECTED")
+
+                    ssid_match = re.search(
+                        r"(?:^|;)S:((?:\\.|[^;])*)",
+                        decoded_text
+                    )
+
+                    ssid = (
+                        ssid_match.group(1).replace("\\;", ";")
+                        if ssid_match else "Not identified"
+                    )
+
+                    st.write("**Wi-Fi Network Name:**", ssid)
+
+                    st.info(
+                        "Wi-Fi connection information is encoded "
+                        "in this QR. The password is intentionally "
+                        "not displayed."
+                    )
+
+                # ---------------- CONTACT QR ----------------
+
+                elif is_vcard:
+
+                    st.success("👤 CONTACT QR DETECTED")
+
+                    name_match = re.search(
+                        r"(?im)^(?:FN|N):(.+)$",
+                        decoded_text
+                    )
+
+                    phone_match = re.search(
+                        r"(?im)^TEL[^:]*:(.+)$",
+                        decoded_text
+                    )
+
+                    email_match = re.search(
+                        r"(?im)^EMAIL[^:]*:(.+)$",
+                        decoded_text
+                    )
+
+                    st.write(
+                        "**Encoded Name:**",
+                        name_match.group(1).strip()
+                        if name_match else "Not provided"
+                    )
+
+                    st.write(
+                        "**Phone Number:**",
+                        phone_match.group(1).strip()
+                        if phone_match else "Not provided"
+                    )
+
+                    st.write(
+                        "**Email:**",
+                        email_match.group(1).strip()
+                        if email_match else "Not provided"
+                    )
+
+                    st.info(
+                        "These details are extracted from the QR "
+                        "and do not verify the person's identity."
+                    )
+
+                # ---------------- EMAIL QR ----------------
+
+                elif is_email:
+
+                    st.success("✉️ EMAIL QR DETECTED")
+
+                    st.write(
+                        "**Email Address:**",
+                        unquote(parsed.path)
+                    )
+
+                    email_data = parse_qs(parsed.query)
+
+                    st.write(
+                        "**Subject:**",
+                        email_data.get("subject", ["Not provided"])[0]
+                    )
+
+                    st.warning(
+                        "Verify the recipient before sending sensitive "
+                        "information."
+                    )
+
+                # ---------------- PHONE QR ----------------
+
+                elif is_phone:
+
+                    st.success("📞 PHONE NUMBER QR DETECTED")
+
+                    st.write(
+                        "**Encoded Phone Number:**",
+                        unquote(parsed.path)
+                    )
+
+                    st.info(
+                        "The phone number is extracted from the QR. "
+                        "Its owner's identity cannot be confirmed."
+                    )
+
+                # ---------------- SMS QR ----------------
+
+                elif is_sms:
+
+                    st.success("💬 SMS QR DETECTED")
+
+                    st.code(decoded_text)
+
+                    st.warning(
+                        "Review the recipient and message before "
+                        "sending an SMS."
+                    )
+
+                # ---------------- LOCATION QR ----------------
+
+                elif is_location:
+
+                    st.success("📍 LOCATION QR DETECTED")
+
+                    st.write(
+                        "**Encoded Location:**",
+                        unquote(parsed.path)
+                    )
+
+                    st.info(
+                        "This QR contains location information. "
+                        "Verify the location before travelling."
+                    )
+
+                # ---------------- OTHER QR ----------------
 
                 else:
 
-                    st.info(
-                        "This QR code contains text rather than a "
-                        "recognised HTTP or HTTPS URL. Do not trust "
-                        "payment instructions or sensitive requests "
-                        "just because they were encoded in a QR code."
+                    st.info("📝 TEXT / OTHER QR DETECTED")
+
+                    st.markdown("### Extracted Content")
+
+                    st.code(decoded_text)
+
+                    st.warning(
+                        "This QR format is not recognised by "
+                        "the current identification rules."
                     )
 
+    # ---------------- SAFETY INFORMATION ----------------
+
+    st.divider()
+
+    st.markdown("### 🛡️ QR Security Recommendations")
+
+    st.write("""
+    - Verify the recipient before making payments.
+    - Check the UPI ID and displayed recipient name.
+    - Never enter a UPI PIN to receive money.
+    - Avoid unknown or suspicious website links.
+    - Do not trust encoded names as proof of identity.
+    - Do not share passwords or OTPs.
+    - A clean scan does not guarantee that a QR code is safe.
+    """)
+
     st.caption(
-        "Safety note: This checker does not open decoded links. "
-        "Its local URL analysis cannot guarantee that a link is safe."
-    )  
+        "CyberShield AI | QR identification and security analysis. "
+        "It does not open links or initiate payments."
+    )
+     
 # ------------------ Email scanner --------------------
 elif page == "Email Scanner":
     attachment_names=[]
@@ -2213,14 +3004,15 @@ elif page == "Email Scanner":
         "open URLs, verify sender identity, or independently authenticate "
         "SPF/DKIM/DMARC. Scores are indicators, not proof of maliciousness."
     )
-#------------------phonenumberchecker-------------------
+
 elif page == "Phone Number Checker":
 
     import re
     import json
-    from datetime import datetime
-
     import phonenumbers
+    import streamlit as st
+
+    from datetime import datetime
     from phonenumbers import (
         NumberParseException,
         PhoneNumberFormat,
@@ -2233,27 +3025,8 @@ elif page == "Phone Number Checker":
     )
 
     # ==========================================
-    # CYBERSHIELD AI - PHONE NUMBER INTELLIGENCE
-    # ==========================================
-
-    st.markdown(
-        "<h2 style='color:#22D3EE;'>📱 Advanced Phone Number Checker</h2>",
-        unsafe_allow_html=True
-    )
-
-    st.write(
-        "Analyze international phone numbers and identify "
-        "potentially suspicious caller behaviour."
-    )
-
-    st.caption(
-        "This tool performs local analysis. It does not contact "
-        "the phone number or verify its real-world reputation."
-    )
-
-    st.markdown("---")
-
     # SESSION STATE
+    # ==========================================
 
     if "phone_scan_history" not in st.session_state:
         st.session_state.phone_scan_history = []
@@ -2261,676 +3034,607 @@ elif page == "Phone Number Checker":
     if "phone_latest_report" not in st.session_state:
         st.session_state.phone_latest_report = None
 
-    # ANALYSIS FUNCTION
+    # ==========================================
+    # COUNTRY INFORMATION
+    # ==========================================
 
-    def analyze_phone_number(
-        raw_number,
-        region,
-        behaviour_flags
-    ):
+    country_names = {
+        "IN": ("India", "🇮🇳"),
+        "US": ("United States", "🇺🇸"),
+        "GB": ("United Kingdom", "🇬🇧"),
+        "AU": ("Australia", "🇦🇺"),
+        "CA": ("Canada", "🇨🇦"),
+        "DE": ("Germany", "🇩🇪"),
+        "FR": ("France", "🇫🇷"),
+        "SG": ("Singapore", "🇸🇬"),
+        "AE": ("United Arab Emirates", "🇦🇪"),
+        "PK": ("Pakistan", "🇵🇰"),
+        "BD": ("Bangladesh", "🇧🇩"),
+        "LK": ("Sri Lanka", "🇱🇰"),
+        "NP": ("Nepal", "🇳🇵"),
+        "NZ": ("New Zealand", "🇳🇿"),
+        "JP": ("Japan", "🇯🇵"),
+        "BR": ("Brazil", "🇧🇷"),
+        "ZA": ("South Africa", "🇿🇦"),
+        "IT": ("Italy", "🇮🇹"),
+        "ES": ("Spain", "🇪🇸"),
+        "RU": ("Russia", "🇷🇺")
+    }
 
-        warnings = []
-        details = []
-        recommendations = []
-        score = 0
+    number_types = {
+        PhoneNumberType.MOBILE: "Mobile",
+        PhoneNumberType.FIXED_LINE: "Fixed Line",
+        PhoneNumberType.FIXED_LINE_OR_MOBILE: "Fixed Line / Mobile",
+        PhoneNumberType.TOLL_FREE: "Toll Free",
+        PhoneNumberType.PREMIUM_RATE: "Premium Rate",
+        PhoneNumberType.SHARED_COST: "Shared Cost",
+        PhoneNumberType.VOIP: "VoIP",
+        PhoneNumberType.PERSONAL_NUMBER: "Personal Number",
+        PhoneNumberType.PAGER: "Pager",
+        PhoneNumberType.UAN: "Universal Access Number",
+        PhoneNumberType.VOICEMAIL: "Voicemail",
+        PhoneNumberType.UNKNOWN: "Unknown"
+    }
+
+    # ==========================================
+    # PHONE NUMBER ANALYSIS
+    # ==========================================
+
+    def analyze_phone_number(raw_number, selected_region, flags):
 
         report = {
             "phone_number": raw_number,
-            "region_input": region,
-            "country": "Unknown",
-            "international_format": None,
-            "national_format": None,
-            "number_valid": False,
-            "number_possible": False,
-            "number_type": "Unknown",
+            "scan_time": datetime.now().strftime("%d-%m-%Y %I:%M:%S %p"),
             "risk_score": 0,
-            "risk_level": "NOT ANALYZED",
+            "risk_level": "Low",
             "warnings": [],
-            "details": [],
             "recommendations": [],
-            "scan_time": datetime.now().astimezone().isoformat()
+            "behaviour_flags": flags
         }
 
-        # BASIC INPUT VALIDATION
+        # Basic input checks
+        cleaned = re.sub(r"[\s().-]", "", raw_number)
 
-        if not raw_number.strip():
-
-            report["details"].append(
-                "No phone number was entered."
-            )
-
+        if not cleaned:
+            report["error"] = "Please enter a phone number."
             return report
 
-        if not re.fullmatch(
-            r"\+?[0-9\s().-]+",
-            raw_number.strip()
-        ):
-
-            report["details"].append(
-                "Invalid characters detected in the phone number."
-            )
-
+        if not re.fullmatch(r"\+?\d+", cleaned):
+            report["error"] = "Enter a valid phone number format."
             return report
 
-        # PARSE PHONE NUMBER
+        # Automatic international detection
+        region = None if cleaned.startswith("+") else selected_region
 
         try:
-
-            parsed_number = phonenumbers.parse(
-                raw_number.strip(),
-                region if not raw_number.strip().startswith("+") else None
-            )
-
+            parsed = phonenumbers.parse(cleaned, region)
         except NumberParseException:
-
-            report["details"].append(
-                "The phone number could not be parsed."
-            )
-
+            report["error"] = "Unable to parse this phone number."
             return report
 
-        # COUNTRY AND REGION
+        # Country detection
+        detected_region = region_code_for_number(parsed)
 
-        detected_region = region_code_for_number(parsed_number)
-
-        country_names = {
-            "IN": "India",
-            "US": "United States",
-            "CA": "Canada",
-            "GB": "United Kingdom",
-            "AU": "Australia",
-            "DE": "Germany",
-            "FR": "France",
-            "JP": "Japan",
-            "CN": "China",
-            "SG": "Singapore",
-            "MY": "Malaysia",
-            "AE": "United Arab Emirates",
-            "SA": "Saudi Arabia",
-            "PK": "Pakistan",
-            "BD": "Bangladesh",
-            "LK": "Sri Lanka",
-            "NP": "Nepal",
-            "NZ": "New Zealand",
-            "ZA": "South Africa",
-            "NG": "Nigeria",
-            "BR": "Brazil",
-            "IT": "Italy",
-            "ES": "Spain",
-            "NL": "Netherlands",
-            "SE": "Sweden",
-            "CH": "Switzerland",
-            "IE": "Ireland"
-        }
-
-        country = country_names.get(
-            detected_region,
-            detected_region or "Unknown"
-        )
+        if detected_region:
+            country, flag = country_names.get(
+                detected_region,
+                (detected_region, "🌍")
+            )
+        else:
+            country = "Unknown"
+            flag = "🌍"
 
         report["country"] = country
-
-        # NUMBER VALIDATION
-
-        possible = is_possible_number(parsed_number)
-        valid = is_valid_number(parsed_number)
-
-        report["number_possible"] = possible
-        report["number_valid"] = valid
-
-        report["international_format"] = (
-            phonenumbers.format_number(
-                parsed_number,
-                PhoneNumberFormat.INTERNATIONAL
-            )
+        report["country_flag"] = flag
+        report["country_code"] = "+" + str(parsed.country_code)
+        report["international_format"] = phonenumbers.format_number(
+            parsed, PhoneNumberFormat.INTERNATIONAL
+        )
+        report["national_format"] = phonenumbers.format_number(
+            parsed, PhoneNumberFormat.NATIONAL
+        )
+        report["e164_format"] = phonenumbers.format_number(
+            parsed, PhoneNumberFormat.E164
         )
 
-        report["national_format"] = (
-            phonenumbers.format_number(
-                parsed_number,
-                PhoneNumberFormat.NATIONAL
-            )
-        )
+        # Validation
+        possible = is_possible_number(parsed)
+        valid = is_valid_number(parsed)
 
-        details.append(
-            f"Detected region: {country}"
-        )
+        report["possible"] = possible
+        report["valid"] = valid
 
-        details.append(
-            f"Country calling code: +{parsed_number.country_code}"
-        )
-
-        if possible and valid:
-
-            details.append(
-                "Number passes the library's numbering-plan validation."
+        if not possible:
+            report["risk_score"] += 20
+            report["warnings"].append(
+                "The number does not match the expected numbering length."
             )
 
-        elif possible:
+        elif not valid:
+            report["risk_score"] += 15
+            report["warnings"].append(
+                "The number is possible but is not valid under numbering rules."
+            )
 
-            score += 10
+        # Number type
+        phone_type = number_type(parsed)
 
-            warnings.append({
-                "reason": "Number is possible but not valid under the numbering plan",
-                "severity": "Low",
-                "points": 10
-            })
+        report["number_type"] = number_types.get(
+            phone_type, "Unknown"
+        )
 
-        else:
+        # Carrier lookup (may be unavailable)
+        carrier_name = carrier.name_for_number(parsed, "en")
 
-            score += 20
+        report["carrier"] = carrier_name if carrier_name else "Unavailable"
 
-            warnings.append({
-                "reason": "Number length or structure is not possible",
-                "severity": "Medium",
-                "points": 20
-            })
-
-        # NUMBER TYPE
-
-        detected_type = number_type(parsed_number)
-
-        number_types = {
-            PhoneNumberType.MOBILE: "Mobile",
-            PhoneNumberType.FIXED_LINE: "Fixed line",
-            PhoneNumberType.FIXED_LINE_OR_MOBILE: "Fixed line or mobile",
-            PhoneNumberType.TOLL_FREE: "Toll-free",
-            PhoneNumberType.PREMIUM_RATE: "Premium rate",
-            PhoneNumberType.SHARED_COST: "Shared cost",
-            PhoneNumberType.VOIP: "VoIP",
-            PhoneNumberType.PERSONAL_NUMBER: "Personal number",
-            PhoneNumberType.PAGER: "Pager",
-            PhoneNumberType.UAN: "Universal access number",
-            PhoneNumberType.VOICEMAIL: "Voicemail"
+        # Behaviour analysis
+        risk_rules = {
+            "OTP requested unexpectedly": 30,
+            "PIN or password requested": 30,
+            "Payment or money transfer requested": 25,
+            "Impersonation of bank or government": 25,
+            "Remote access app requested": 25,
+            "Threats or urgent pressure": 15,
+            "Unexpected suspicious link": 15
         }
 
-        detected_type_name = number_types.get(
-            detected_type,
-            "Unknown"
+        for behaviour, points in risk_rules.items():
+
+            if behaviour in flags:
+                report["risk_score"] += points
+                report["warnings"].append(behaviour)
+
+        report["risk_score"] = min(
+            report["risk_score"], 100
         )
 
-        report["number_type"] = detected_type_name
+        # Risk classification
+        if report["risk_score"] >= 60:
+            report["risk_level"] = "High"
 
-        details.append(
-            f"Number type: {detected_type_name}"
-        )
-
-        # CALLER BEHAVIOUR ANALYSIS
-
-        behaviour_points = {
-            "otp": {
-                "reason": "Caller requested an OTP or verification code",
-                "points": 30,
-                "severity": "High"
-            },
-            "pin": {
-                "reason": "Caller requested a banking PIN or password",
-                "points": 30,
-                "severity": "High"
-            },
-            "payment": {
-                "reason": "Caller pressured the user to transfer money",
-                "points": 25,
-                "severity": "High"
-            },
-            "impersonation": {
-                "reason": "Caller claimed to represent a bank or government organization without verified identity",
-                "points": 25,
-                "severity": "High"
-            },
-            "remote": {
-                "reason": "Caller asked the user to install remote-access software",
-                "points": 25,
-                "severity": "High"
-            },
-            "threat": {
-                "reason": "Caller used threats or urgent pressure",
-                "points": 15,
-                "severity": "Medium"
-            },
-            "link": {
-                "reason": "Caller sent an unexpected payment or login link",
-                "points": 15,
-                "severity": "Medium"
-            }
-        }
-
-        for flag, selected in behaviour_flags.items():
-
-            if selected and flag in behaviour_points:
-
-                item = behaviour_points[flag]
-
-                score += item["points"]
-
-                warnings.append({
-                    "reason": item["reason"],
-                    "severity": item["severity"],
-                    "points": item["points"]
-                })
-
-        # FINAL SCORE
-
-        score = min(score, 100)
-
-        if score >= 60:
-            risk_level = "HIGH RISK"
-
-        elif score >= 25:
-            risk_level = "MEDIUM RISK"
+        elif report["risk_score"] >= 25:
+            report["risk_level"] = "Medium"
 
         else:
-            risk_level = "LOW RISK"
+            report["risk_level"] = "Low"
 
-        # RECOMMENDATIONS
-
-        if behaviour_flags.get("otp") or behaviour_flags.get("pin"):
-
-            recommendations.append(
-                "Never share OTPs, banking PINs or passwords with callers."
+        # Recommendations
+        if "OTP requested unexpectedly" in flags:
+            report["recommendations"].append(
+                "Never share an OTP with an unexpected caller."
             )
 
-        if behaviour_flags.get("payment"):
-
-            recommendations.append(
-                "Stop and independently verify any unexpected payment request."
+        if "PIN or password requested" in flags:
+            report["recommendations"].append(
+                "Never disclose your PIN or password."
             )
 
-        if behaviour_flags.get("impersonation"):
-
-            recommendations.append(
-                "Contact the claimed organization using its official website or app."
+        if "Payment or money transfer requested" in flags:
+            report["recommendations"].append(
+                "Verify payment requests using an official channel."
             )
 
-        if behaviour_flags.get("remote"):
-
-            recommendations.append(
-                "Do not install remote-access applications at an unexpected caller's request."
+        if "Impersonation of bank or government" in flags:
+            report["recommendations"].append(
+                "Contact the organisation using its official website or app."
             )
 
-        if behaviour_flags.get("threat"):
+        if "Remote access app requested" in flags:
+            report["recommendations"].append(
+                "Do not install remote access apps at an unknown caller's request."
+            )
 
-            recommendations.append(
+        if "Threats or urgent pressure" in flags:
+            report["recommendations"].append(
                 "Do not act under pressure. Verify the claim independently."
             )
 
-        if behaviour_flags.get("link"):
-
-            recommendations.append(
-                "Do not open unexpected links or enter personal information."
+        if "Unexpected suspicious link" in flags:
+            report["recommendations"].append(
+                "Avoid opening unexpected links sent by unknown callers."
             )
 
-        if not recommendations:
-
-            recommendations.append(
-                "No suspicious caller behaviour was reported. "
-                "Remain cautious with unexpected calls."
+        if not report["recommendations"]:
+            report["recommendations"].append(
+                "No suspicious behaviour was selected. Stay alert and verify unknown callers."
             )
-
-        recommendations.append(
-            "A valid phone number does not establish the caller's identity or trustworthiness."
-        )
-
-        report["risk_score"] = score
-        report["risk_level"] = risk_level
-        report["warnings"] = warnings
-        report["details"] = details
-        report["recommendations"] = recommendations
 
         return report
 
     # ==========================================
-    # USER INPUT
+    # PAGE DESIGN
     # ==========================================
 
-    st.markdown("### 🔍 Phone Number Details")
+    st.markdown("""
+    <style>
+    .phone-title {
+        font-size: 30px;
+        font-weight: 800;
+        color: #00D9FF;
+        margin-bottom: 5px;
+    }
+
+    .phone-subtitle {
+        color: #AAB8C5;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .phone-card {
+        background: #101C2C;
+        border: 1px solid #17445C;
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 12px;
+    }
+
+    .phone-muted {
+        color: #AAB8C5;
+        font-size: 13px;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    st.markdown(
+        '<div class="phone-title">📱 Phone Number Checker</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="phone-subtitle">'
+        'International number validation and behaviour-based fraud awareness'
+        '</div>',
+        unsafe_allow_html=True
+    )
+
+    # ==========================================
+    # INPUT SECTION
+    # ==========================================
+
+    st.subheader("🔍 Enter Phone Number")
 
     phone_input = st.text_input(
-        "Enter phone number",
-        placeholder="+91 98765 43210"
+        "Phone Number",
+        placeholder="+91 9876543210",
+        key="phone_input"
     )
 
     region_options = {
-        "India": "IN",
-        "United States": "US",
-        "United Kingdom": "GB",
-        "Australia": "AU",
-        "Canada": "CA",
-        "Germany": "DE",
-        "France": "FR",
-        "Singapore": "SG",
-        "United Arab Emirates": "AE",
-        "Pakistan": "PK",
-        "Bangladesh": "BD",
-        "Sri Lanka": "LK",
-        "Nepal": "NP",
+        "India (+91)": "IN",
+        "United States (+1)": "US",
+        "United Kingdom (+44)": "GB",
+        "Australia (+61)": "AU",
+        "Canada (+1)": "CA",
+        "Germany (+49)": "DE",
+        "France (+33)": "FR",
+        "Singapore (+65)": "SG",
+        "UAE (+971)": "AE",
+        "Pakistan (+92)": "PK",
+        "Bangladesh (+880)": "BD",
+        "Sri Lanka (+94)": "LK",
+        "Nepal (+977)": "NP",
         "Other / Unknown": "ZZ"
     }
 
-    selected_region = st.selectbox(
-        "Default country (used when no + country code is entered)",
-        list(region_options.keys())
+    selected_country = st.selectbox(
+        "Default country (used when + country code is absent)",
+        list(region_options.keys()),
+        index=0
     )
 
-    st.markdown("---")
+    selected_region = region_options[selected_country]
 
-    st.markdown("### 🧠 Caller Behaviour Assessment")
+    st.divider()
+
+    # ==========================================
+    # BEHAVIOUR CHECKLIST
+    # ==========================================
+
+    st.subheader("⚠️ Caller Behaviour Analysis")
 
     st.caption(
-        "Select only the behaviours that actually occurred during the call."
+        "Select the behaviours observed during the call or conversation."
     )
 
     col1, col2 = st.columns(2)
 
     with col1:
-
-        otp_flag = st.checkbox(
-            "Requested OTP or verification code"
-        )
-
-        pin_flag = st.checkbox(
-            "Requested PIN or password"
-        )
-
-        payment_flag = st.checkbox(
-            "Demanded money transfer"
-        )
-
-        impersonation_flag = st.checkbox(
-            "Claimed to be a bank or government official"
+        otp = st.checkbox("OTP requested unexpectedly")
+        pin = st.checkbox("PIN or password requested")
+        payment = st.checkbox("Payment or money transfer requested")
+        impersonation = st.checkbox(
+            "Impersonation of bank or government"
         )
 
     with col2:
+        remote = st.checkbox("Remote access app requested")
+        threats = st.checkbox("Threats or urgent pressure")
+        link = st.checkbox("Unexpected suspicious link")
 
-        remote_flag = st.checkbox(
-            "Requested remote-access software"
-        )
+    behaviour_flags = []
 
-        threat_flag = st.checkbox(
-            "Used threats or urgent pressure"
-        )
+    if otp:
+        behaviour_flags.append("OTP requested unexpectedly")
 
-        link_flag = st.checkbox(
-            "Sent unexpected login or payment link"
-        )
+    if pin:
+        behaviour_flags.append("PIN or password requested")
 
-    behaviour_flags = {
-        "otp": otp_flag,
-        "pin": pin_flag,
-        "payment": payment_flag,
-        "impersonation": impersonation_flag,
-        "remote": remote_flag,
-        "threat": threat_flag,
-        "link": link_flag
-    }
+    if payment:
+        behaviour_flags.append("Payment or money transfer requested")
 
-    st.markdown("---")
+    if impersonation:
+        behaviour_flags.append("Impersonation of bank or government")
+
+    if remote:
+        behaviour_flags.append("Remote access app requested")
+
+    if threats:
+        behaviour_flags.append("Threats or urgent pressure")
+
+    if link:
+        behaviour_flags.append("Unexpected suspicious link")
 
     # ==========================================
     # ANALYZE BUTTON
     # ==========================================
 
     if st.button(
-        "🛡️ Analyze Phone Number",
+        "🔎 Analyze Phone Number",
+        type="primary",
         use_container_width=True
     ):
 
         if not phone_input.strip():
-
-            st.warning(
-                "Please enter a phone number before analyzing."
-            )
+            st.error("Please enter a phone number.")
 
         else:
-
             report = analyze_phone_number(
                 phone_input,
-                region_options[selected_region],
+                selected_region,
                 behaviour_flags
             )
 
-            st.session_state.phone_latest_report = report
+            if "error" in report:
+                st.error(report["error"])
 
-            st.session_state.phone_scan_history.append(report)
+            else:
+                st.session_state.phone_latest_report = report
 
+                st.session_state.phone_scan_history.insert(
+                    0, report.copy()
+                )
+
+                st.success("Phone number analysis completed!")
+
+    
     # ==========================================
-    # DISPLAY REPORT
+    # DISPLAY RESULTS
     # ==========================================
 
     report = st.session_state.phone_latest_report
 
-    if report is not None:
+    if report:
 
-        st.markdown("---")
+        st.divider()
+        st.subheader("📊 Analysis Results")
 
-        st.markdown("### 📊 Analysis Report")
+        # Risk level display
+        if report["risk_level"] == "High":
+            st.error("🔴 HIGH RISK — Suspicious behaviour detected")
 
-        if report["risk_level"] == "NOT ANALYZED":
-
-            st.error(
-                "The phone number could not be analyzed. "
-                "Check the input and try again."
-            )
+        elif report["risk_level"] == "Medium":
+            st.warning("🟠 MEDIUM RISK — Review the warning signs")
 
         else:
+            st.success("🟢 LOW RISK — No major selected warning signs")
 
-            col1, col2, col3 = st.columns(3)
+        # Risk metrics
+        c1, c2, c3 = st.columns(3)
 
-            with col1:
+        c1.metric(
+            "Risk Score",
+            f'{report["risk_score"]}/100'
+        )
 
-                st.metric(
-                    "Risk Score",
-                    f"{report['risk_score']}/100"
-                )
+        c2.metric(
+            "Risk Level",
+            report["risk_level"]
+        )
 
-            with col2:
+        c3.metric(
+            "Number Valid",
+            "Yes" if report["valid"] else "No"
+        )
 
-                st.metric(
-                    "Country",
-                    report["country"]
-                )
+        st.progress(report["risk_score"] / 100)
 
-            with col3:
+        # ======================================
+        # NUMBER INFORMATION
+        # ======================================
 
-                st.metric(
-                    "Number Type",
-                    report["number_type"]
-                )
+        st.subheader("🌍 Number Information")
 
-            st.progress(
-                report["risk_score"] / 100
-            )
+        st.markdown(
+            f"""
+            <div class="phone-card">
+                <h3>{report["country_flag"]} {report["country"]}</h3>
+                <p><b>Calling Code:</b> {report["country_code"]}</p>
+                <p><b>International:</b> {report["international_format"]}</p>
+                <p><b>National:</b> {report["national_format"]}</p>
+                <p><b>E.164:</b> {report["e164_format"]}</p>
+                <p><b>Number Type:</b> {report["number_type"]}</p>
+                <p><b>Carrier:</b> {report["carrier"]}</p>
+                <p><b>Possible Number:</b> {"Yes" if report["possible"] else "No"}</p>
+                <p><b>Valid Number:</b> {"Yes" if report["valid"] else "No"}</p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
-            if report["risk_level"] == "HIGH RISK":
+        # ======================================
+        # CALLER IDENTITY
+        # ======================================
 
-                st.error("🚨 HIGH RISK")
+        st.subheader("👤 Caller Identity")
 
-            elif report["risk_level"] == "MEDIUM RISK":
+        st.info(
+            "Owner Name: Unavailable\n\n"
+            "No authorized identity provider is connected."
+        )
 
-                st.warning("⚠️ MEDIUM RISK")
+        # ======================================
+        # DETECTED WARNING SIGNS
+        # ======================================
 
-            else:
+        st.subheader("🚨 Detected Warning Signs")
 
-                st.success("✅ LOW RISK")
+        if report["warnings"]:
 
-            # VALIDATION DETAILS
+            for warning in report["warnings"]:
+                st.warning(warning)
 
-            st.markdown("### 📞 Number Validation")
+        else:
+            st.success("No selected warning signs were detected.")
 
-            st.write(
-                "**Possible number:**",
-                "Yes" if report["number_possible"] else "No"
-            )
+        # ======================================
+        # SAFETY RECOMMENDATIONS
+        # ======================================
 
-            st.write(
-                "**Valid numbering-plan number:**",
-                "Yes" if report["number_valid"] else "No"
-            )
+        st.subheader("🛡️ Safety Recommendations")
 
-            st.write(
-                "**International format:**",
-                report["international_format"] or "Unavailable"
-            )
+        for recommendation in report["recommendations"]:
+            st.write("✔️", recommendation)
 
-            st.write(
-                "**National format:**",
-                report["national_format"] or "Unavailable"
-            )
+        # ======================================
+        # DOWNLOAD REPORT
+        # ======================================
 
-            # FINDINGS
+        st.divider()
+        st.subheader("📥 Download Analysis Report")
 
-            st.markdown("### 🔎 Detection Findings")
-
-            if report["warnings"]:
-
-                for item in report["warnings"]:
-
-                    st.write(
-                        f"**{item['severity']}** — "
-                        f"{item['reason']} "
-                        f"(+{item['points']} points)"
-                    )
-
-            else:
-
-                st.success(
-                    "No configured warning indicators were detected."
-                )
-
-            # TECHNICAL DETAILS
-
-            st.markdown("### 📋 Technical Details")
-
-            for detail in report["details"]:
-
-                st.write("•", detail)
-
-            # RECOMMENDATIONS
-
-            st.markdown("### 🛡️ Safety Recommendations")
-
-            for recommendation in report["recommendations"]:
-
-                st.write("•", recommendation)
-
-            # DOWNLOAD REPORT
-
-            st.markdown("---")
-
-            st.markdown("### 📥 Download Report")
-
-            report_json = json.dumps(
-                report,
-                indent=4,
-                ensure_ascii=False
-            )
-
-            st.download_button(
-                "⬇️ Download Phone Analysis JSON",
-                data=report_json,
-                file_name="cybershield_phone_report.json",
-                mime="application/json",
-                use_container_width=True
-            )
-
-    # ==========================================
-    # SCAN HISTORY
-    # ==========================================
-
-    st.markdown("---")
-
-    st.markdown("### 📚 Phone Scan History")
-
-    history = st.session_state.phone_scan_history
-
-    st.metric(
-        "Total Phone Scans",
-        len(history)
-    )
-
-    if history:
-
-        for item in reversed(history):
-
-            with st.expander(
-                f"{item['phone_number']} | "
-                f"{item['risk_level']} | "
-                f"{item['risk_score']}/100"
-            ):
-
-                st.write("Country:", item["country"])
-
-                st.write(
-                    "Valid:",
-                    item["number_valid"]
-                )
-
-                st.write(
-                    "Warnings:",
-                    len(item["warnings"])
-                )
-
-                st.write(
-                    "Scan time:",
-                    item["scan_time"]
-                )
-
-        history_json = json.dumps(
-            history,
+        json_report = json.dumps(
+            report,
             indent=4,
             ensure_ascii=False
         )
 
         st.download_button(
-            "⬇️ Download Complete Scan History",
-            data=history_json,
-            file_name="cybershield_phone_history.json",
-            mime="application/json"
+            "📥 Download JSON Report",
+            data=json_report,
+            file_name="CyberShield_Phone_Report.json",
+            mime="application/json",
+            use_container_width=True
         )
 
-        if st.button(
-            "🗑️ Clear Phone Scan History"
-        ):
+
+    # ==========================================
+    # SCAN HISTORY
+    # ==========================================
+
+    st.divider()
+    st.subheader("🕘 Phone Scan History")
+
+    history = st.session_state.phone_scan_history
+
+    if history:
+
+        st.caption(f"Total scans: {len(history)}")
+
+        for index, item in enumerate(history):
+
+            with st.expander(
+                f'{item["phone_number"]} | {item["risk_level"]} Risk'
+            ):
+
+                st.write("Date:", item["scan_time"])
+                st.write("Country:", item["country"])
+                st.write("Score:", f'{item["risk_score"]}/100')
+                st.write("Number Type:", item["number_type"])
+
+                if item["warnings"]:
+                    st.write("Warnings:", ", ".join(item["warnings"]))
+                else:
+                    st.write("Warnings: None selected")
+
+        if st.button("🗑️ Clear Phone Scan History"):
 
             st.session_state.phone_scan_history = []
             st.session_state.phone_latest_report = None
-
             st.rerun()
 
     else:
-
-        st.info("No phone scans have been performed yet.")
+        st.info("No phone number scans available yet.")
 
     # ==========================================
     # DISCLAIMER
     # ==========================================
 
-    st.markdown("---")
+    st.divider()
 
-    st.info(
-        "CyberShield AI performs numbering-plan validation and "
-        "rule-based caller behaviour analysis. It does not verify "
-        "phone ownership, live activity, caller ID authenticity, "
-        "fraud databases or actual scam reports. Risk scores are "
-        "prototype indicators, not proof of fraud. Scan history "
-        "is stored only in the current Streamlit session."
-    )
+    st.caption("""
+    **CyberShield AI Disclaimer:**
+
+    This tool checks phone-number formatting and numbering-plan validity
+    and evaluates caller behaviours selected by the user.
+
+    It does not verify the actual owner, detect live caller activity,
+    authenticate caller ID, or access a verified spam/fraud database.
+    Carrier information may be unavailable or outdated.
+
+    A low risk score does not guarantee that a caller is safe.
+    Scan history is stored in the current Streamlit session.
+    """)
+
+
+
 
 
 elif page == "UPI ID Checker":
 
-    st.title("💳 CyberShield AI - Advanced UPI ID Checker")
-    st.caption("AI-assisted UPI format analysis, suspicious-pattern detection and fraud-awareness assessment.")
-
-    st.info(
-        "Security notice: A syntactically valid UPI ID does not prove that "
-        "an account is genuine or trustworthy. This tool cannot identify "
-        "the account owner or independently confirm fraud."
+    st.title("💳 CyberShield AI - Advanced UPI Security Analyzer")
+    st.caption(
+        "UPI validation | QR analysis | Fraud awareness | "
+        "Risk assessment | Security reporting"
     )
 
-    # ---------------- UPI DETECTION ENGINE ----------------
+    st.info(
+        "This is a free educational demo. It does not connect to "
+        "NPCI or bank databases. UPI format validation does not "
+        "confirm account existence, identity or transaction safety."
+    )
 
-    # Risk indicators and their weights
+    # ==========================================
+    # SESSION INITIALIZATION
+    # ==========================================
+
+    if "cybershield_upi_history" not in st.session_state:
+        st.session_state.cybershield_upi_history = []
+
+    if "cybershield_upi_latest" not in st.session_state:
+        st.session_state.cybershield_upi_latest = None
+
+    # ==========================================
+    # UPI HANDLE HINTS
+    # ==========================================
+
+    handle_hints = {
+        "ybl": "Commonly associated with PhonePe",
+        "ibl": "Commonly associated with PhonePe",
+        "axl": "Commonly associated with PhonePe",
+        "okaxis": "Commonly associated with Google Pay",
+        "okhdfcbank": "Commonly associated with Google Pay",
+        "okicici": "Commonly associated with Google Pay",
+        "oksbi": "Commonly associated with Google Pay",
+        "paytm": "Commonly associated with Paytm",
+        "apl": "Commonly associated with Amazon Pay",
+        "upi": "Generic UPI handle"
+    }
+
+    # ==========================================
+    # RISK INDICATORS
+    # ==========================================
+
     risk_indicators = {
         "Asked for OTP": 30,
         "Asked for UPI PIN or password": 35,
@@ -2944,24 +3648,25 @@ elif page == "UPI ID Checker":
         "Asked to approve an unknown collect request": 30
     }
 
-    # Common scam-related phrases
     suspicious_phrases = {
         "Asked for OTP": [
             "share your otp",
             "tell me your otp",
             "send otp",
+            "give me your otp",
             "otp verification"
         ],
         "Asked for UPI PIN or password": [
             "share your upi pin",
             "tell me your pin",
             "share your password",
-            "enter your pin"
+            "give me your upi pin"
         ],
         "Asked to enter PIN to receive money": [
             "enter pin to receive",
             "pin to get refund",
-            "enter upi pin to receive money"
+            "enter upi pin to receive money",
+            "enter pin to receive money"
         ],
         "Demanded an urgent money transfer": [
             "transfer money immediately",
@@ -3004,23 +3709,112 @@ elif page == "UPI ID Checker":
         ]
     }
 
-    # ---------------- INPUT SECTION ----------------
+    # ==========================================
+    # QR CODE READER
+    # ==========================================
+
+    def read_upi_qr(uploaded_file):
+
+        try:
+            image_bytes = uploaded_file.getvalue()
+
+            image_array = np.frombuffer(
+                image_bytes,
+                dtype=np.uint8
+            )
+
+            image = cv2.imdecode(
+                image_array,
+                cv2.IMREAD_COLOR
+            )
+
+            if image is None:
+                return None
+
+            detector = cv2.QRCodeDetector()
+
+            decoded_text, points, _ = detector.detectAndDecode(image)
+
+            if decoded_text:
+                return decoded_text
+
+            return None
+
+        except Exception:
+            return None
+
+    # ==========================================
+    # UPI PAYLOAD EXTRACTION
+    # ==========================================
+
+    def extract_upi_details(payload):
+
+        payload = payload.strip()
+
+        if payload.lower().startswith("upi://"):
+
+            parsed = urlparse(payload)
+
+            params = parse_qs(parsed.query)
+
+            upi_id = params.get("pa", [""])[0]
+            payee_name = params.get("pn", [""])[0]
+
+            amount = params.get("am", [""])[0]
+
+            return {
+                "upi_id": upi_id,
+                "payee_name": payee_name,
+                "amount": amount,
+                "qr_type": "UPI Payment QR"
+            }
+
+        if "@" in payload and " " not in payload:
+
+            return {
+                "upi_id": payload,
+                "payee_name": "",
+                "amount": "",
+                "qr_type": "UPI ID QR"
+            }
+
+        return {
+            "upi_id": "",
+            "payee_name": "",
+            "amount": "",
+            "qr_type": "Unrecognized QR content"
+        }
+
+    # ==========================================
+    # INPUT SECTION
+    # ==========================================
+
+    st.divider()
 
     st.subheader("🔍 UPI Account Analysis")
 
-    with st.form("cybershield_upi_form"):
+    st.markdown("### 1. Enter UPI Information")
+
+    with st.form("cybershield_advanced_upi_form"):
 
         upi_input = st.text_input(
-            "Enter UPI ID",
+            "UPI ID",
             placeholder="example@upi",
             help="Enter the UPI ID you want to examine."
         )
 
-        st.markdown("### Caller / Payment Behaviour")
+        st.markdown("### 📷 Scan UPI QR Code")
+
+        uploaded_qr = st.file_uploader(
+            "Upload a QR code image",
+            type=["png", "jpg", "jpeg"],
+            help="Upload an image containing a UPI QR code."
+        )
+
+        st.markdown("### 2. Report Suspicious Behaviour")
 
         st.caption(
-            "Select the actions reported during the interaction. "
-            "Do not select anything that did not happen."
+            "Select only actions that actually occurred."
         )
 
         selected_behaviours = st.multiselect(
@@ -3029,8 +3823,11 @@ elif page == "UPI ID Checker":
         )
 
         conversation = st.text_area(
-            "Optional: Describe the message or caller behaviour",
-            placeholder="Example: The caller asked me to share my OTP...",
+            "Optional: Paste suspicious message or describe the interaction",
+            placeholder=(
+                "Example: The caller asked me to share my OTP "
+                "and approve a payment request..."
+            ),
             height=120
         )
 
@@ -3039,51 +3836,118 @@ elif page == "UPI ID Checker":
             use_container_width=True
         )
 
-    # ---------------- ANALYSIS ----------------
+    # ==========================================
+    # ANALYSIS ENGINE
+    # ==========================================
 
     if analyze_button:
 
-        if not upi_input.strip():
+        st.session_state.cybershield_upi_latest = None
 
-            st.warning("Please enter a UPI ID before starting analysis.")
+        qr_details = {
+            "upi_id": "",
+            "payee_name": "",
+            "amount": "",
+            "qr_type": "Not uploaded"
+        }
+
+        qr_payload = ""
+
+        if uploaded_qr is not None:
+
+            qr_payload = read_upi_qr(uploaded_qr)
+
+            if qr_payload:
+
+                qr_details = extract_upi_details(qr_payload)
+
+                if qr_details["upi_id"]:
+                    st.success("UPI QR code decoded successfully.")
+
+                else:
+                    st.warning(
+                        "QR code detected, but it does not contain "
+                        "a recognized UPI payment address."
+                    )
+
+            else:
+                st.warning(
+                    "Could not read the uploaded QR code. "
+                    "Try a clearer image."
+                )
+
+        # Use manually entered ID first.
+        upi_id = upi_input.strip()
+
+        if not upi_id and qr_details["upi_id"]:
+            upi_id = qr_details["upi_id"].strip()
+
+        if not upi_id:
+
+            st.warning(
+                "Please enter a UPI ID or upload a readable UPI QR code."
+            )
 
         else:
 
-            upi_id = upi_input.strip()
+            # ----------------------------------
+            # FORMAT VALIDATION
+            # ----------------------------------
 
-            # Basic UPI format validation
-            upi_pattern = (
-                r"[A-Za-z0-9][A-Za-z0-9._-]{1,254}"
-                r"@[A-Za-z0-9][A-Za-z0-9.-]{1,62}"
-            )
+            if len(upi_id) > 320:
+                format_valid = False
 
-            format_valid = bool(
-                re.fullmatch(upi_pattern, upi_id)
-            )
-
-            # Separate username and handle
-            if "@" in upi_id:
-                username, handle = upi_id.rsplit("@", 1)
             else:
-                username, handle = upi_id, ""
 
-            # ---------------- RISK SCORING ----------------
+                upi_pattern = (
+                    r"[A-Za-z0-9][A-Za-z0-9._-]{0,254}"
+                    r"@[A-Za-z0-9][A-Za-z0-9.-]{0,62}"
+                )
 
-            risk_score = 0
-            findings = []
+                format_valid = bool(
+                    re.fullmatch(upi_pattern, upi_id)
+                )
 
-            # Behaviour-based scoring
+            if "@" in upi_id:
+
+                username, handle = upi_id.rsplit("@", 1)
+
+            else:
+
+                username = upi_id
+                handle = ""
+
+            # ----------------------------------
+            # HANDLE INFORMATION
+            # ----------------------------------
+
+            handle_information = handle_hints.get(
+                handle.lower(),
+                "Provider not identified from available demo hints."
+            )
+
+            # ----------------------------------
+            # BEHAVIOUR ANALYSIS
+            # ----------------------------------
+
             detected_behaviours = set(selected_behaviours)
 
-            # Text-based detection
             message_lower = conversation.lower()
 
             for behaviour, phrases in suspicious_phrases.items():
 
-                if any(phrase in message_lower for phrase in phrases):
+                if any(
+                    phrase in message_lower
+                    for phrase in phrases
+                ):
+
                     detected_behaviours.add(behaviour)
 
-            for behaviour in detected_behaviours:
+            risk_score = 0
+
+            findings = []
+
+            for behaviour in sorted(detected_behaviours):
 
                 points = risk_indicators[behaviour]
 
@@ -3091,151 +3955,226 @@ elif page == "UPI ID Checker":
 
                 findings.append({
                     "Finding": behaviour,
-                    "Points": points,
-                    "Evidence": "User-reported behaviour"
+                    "Risk Points": points,
+                    "Evidence": "User-reported behaviour or message"
                 })
 
-            # Username pattern analysis
-            pattern_warning = False
-
-            if format_valid:
-
-                # Detect excessively repeated characters
-                if re.search(r"(.)\1{5,}", username):
-                    pattern_warning = True
-
-                    findings.append({
-                        "Finding": "Repeated-character username pattern",
-                        "Points": 5,
-                        "Evidence": "UPI ID structure"
-                    })
-
-                    risk_score += 5
-
-                # Detect very long numerical username
-                if re.fullmatch(r"\d{12,}", username):
-
-                    findings.append({
-                        "Finding": "Unusually long numeric username",
-                        "Points": 3,
-                        "Evidence": "UPI ID structure"
-                    })
-
-                    risk_score += 3
+            # ----------------------------------
+            # RISK SCORE
+            # ----------------------------------
 
             risk_score = min(risk_score, 100)
 
-            # ---------------- RISK CATEGORY ----------------
-
             if risk_score >= 60:
+
                 risk_category = "HIGH"
-                risk_color = "red"
 
             elif risk_score >= 25:
+
                 risk_category = "MEDIUM"
-                risk_color = "orange"
 
             else:
-                risk_category = "LOW"
-                risk_color = "green"
 
-            # ---------------- RESULT REPORT ----------------
+                risk_category = "LOW"
+
+            # ----------------------------------
+            # FORMAT STATUS
+            # ----------------------------------
+
+            if format_valid:
+
+                format_status = "Plausible format"
+
+            else:
+
+                format_status = "Invalid or unsupported format"
+
+            # ----------------------------------
+            # IDENTITY VERIFICATION
+            # ----------------------------------
+
+            identity_status = "Not verified"
+
+            bank_name = "Unavailable"
+
+            account_holder = "Unavailable"
+
+            # QR payee name is user-supplied QR data.
+            qr_payee_name = qr_details["payee_name"]
+
+            # ----------------------------------
+            # REPORT CREATION
+            # ----------------------------------
 
             report = {
                 "Project": "CyberShield AI",
-                "Module": "UPI ID Checker",
-                "Timestamp": __import__("datetime").datetime.now().isoformat(),
+                "Module": "Advanced UPI Security Analyzer",
+                "Timestamp": datetime.now().isoformat(),
                 "UPI_ID": upi_id,
-                "Format_Status": (
-                    "Plausible format"
-                    if format_valid
-                    else "Invalid or unsupported format"
-                ),
+                "Format_Status": format_status,
                 "Username": username,
                 "Handle": handle,
+                "Handle_Information": handle_information,
                 "Risk_Score": risk_score,
                 "Risk_Category": risk_category,
-                "Detected_Behaviours": list(detected_behaviours),
+                "Detected_Behaviours": sorted(
+                    detected_behaviours
+                ),
                 "Findings": findings,
+                "Identity_Verification": identity_status,
+                "Account_Holder": account_holder,
+                "Bank_Name": bank_name,
+                "QR_Type": qr_details["qr_type"],
+                "QR_Payee_Label": qr_payee_name,
+                "QR_Amount": qr_details["amount"],
                 "Limitations": [
-                    "Format validation does not verify account existence.",
-                    "The account holder's identity is not established.",
-                    "Risk scoring is based on reported behaviour and patterns.",
-                    "No independent bank or NPCI fraud database verification is performed."
+                    "UPI format validation does not confirm account existence.",
+                    "UPI handle hints do not verify the payment provider.",
+                    "QR payee labels are not verified identities.",
+                    "Account holder and bank information require an authorized provider.",
+                    "Risk score is a rule-based educational assessment.",
+                    "No live NPCI or bank fraud database is connected."
                 ]
             }
 
-            st.session_state["cybershield_upi_latest"] = report
+            st.session_state.cybershield_upi_latest = report
 
-            # Save detection history
-            if "cybershield_upi_history" not in st.session_state:
-                st.session_state["cybershield_upi_history"] = []
+            # ----------------------------------
+            # SAVE HISTORY
+            # ----------------------------------
 
-            st.session_state["cybershield_upi_history"].append(report)
+            st.session_state.cybershield_upi_history.append(
+                report
+            )
 
-    # ---------------- DISPLAY RESULTS ----------------
+    # ==========================================
+    # DISPLAY RESULTS
+    # ==========================================
 
-    if "cybershield_upi_latest" in st.session_state:
+    result = st.session_state.cybershield_upi_latest
 
-        result = st.session_state["cybershield_upi_latest"]
+    if result:
 
         st.divider()
-        st.subheader("📊 UPI Analysis Results")
 
-        col1, col2 = st.columns(2)
+        st.subheader("📊 UPI Security Analysis Results")
 
-        with col1:
-            st.metric(
-                "Risk Score",
-                str(result["Risk_Score"]) + " / 100"
-            )
+        # ----------------------------------
+        # RISK STATUS
+        # ----------------------------------
 
-        with col2:
-            st.metric(
-                "Risk Category",
-                result["Risk_Category"]
-            )
-
-        # Format status
-        if result["Format_Status"] == "Plausible format":
-
-            st.success(
-                "UPI ID format appears structurally plausible."
-            )
-
-        else:
-
-            st.error(
-                "UPI ID format is invalid or unsupported."
-            )
-
-        # Risk display
         if result["Risk_Category"] == "HIGH":
 
             st.error(
-                "HIGH RISK: Multiple serious warning indicators "
-                "were reported. Avoid proceeding with the transaction."
+                "🔴 HIGH RISK — Serious warning indicators reported."
             )
 
         elif result["Risk_Category"] == "MEDIUM":
 
             st.warning(
-                "MEDIUM RISK: Suspicious indicators were found. "
-                "Verify independently before proceeding."
+                "🟠 MEDIUM RISK — Review the reported warning signs."
             )
 
         else:
 
             st.success(
-                "LOW RISK SCORE: No strong warning indicators "
-                "were detected in the information provided. "
-                "This does NOT establish that the account is safe."
+                "🟢 LOW RISK SCORE — No strong warning indicators "
+                "were identified from the supplied information."
             )
 
-        # Risk score progress
+        # ----------------------------------
+        # METRICS
+        # ----------------------------------
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Risk Score",
+            f'{result["Risk_Score"]}/100'
+        )
+
+        col2.metric(
+            "Risk Category",
+            result["Risk_Category"]
+        )
+
+        col3.metric(
+            "Format",
+            "Plausible" if result["Format_Status"] == "Plausible format"
+            else "Invalid"
+        )
+
         st.progress(result["Risk_Score"] / 100)
 
-        st.markdown("### 🔎 Detailed Findings")
+        # ----------------------------------
+        # UPI INFORMATION
+        # ----------------------------------
+
+        st.subheader("🔎 UPI Information")
+
+        st.write("**UPI ID:**", result["UPI_ID"])
+
+        st.write("**Username:**", result["Username"])
+
+        st.write(
+            "**UPI Handle:**",
+            result["Handle"] or "Not detected"
+        )
+
+        st.write(
+            "**Handle Information:**",
+            result["Handle_Information"]
+        )
+
+        st.write(
+            "**Format Status:**",
+            result["Format_Status"]
+        )
+
+        # ----------------------------------
+        # IDENTITY INFORMATION
+        # ----------------------------------
+
+        st.subheader("👤 Beneficiary Identity Verification")
+
+        st.info(
+            "Verification Status: Not verified\n\n"
+            "Account Holder: Unavailable\n\n"
+            "Bank Name: Unavailable\n\n"
+            "No authorized bank verification provider is connected."
+        )
+
+        if result["QR_Payee_Label"]:
+
+            st.caption(
+                "QR Payee Label (unverified): "
+                + result["QR_Payee_Label"]
+            )
+
+        # ----------------------------------
+        # QR INFORMATION
+        # ----------------------------------
+
+        if result["QR_Type"] != "Not uploaded":
+
+            st.subheader("📷 QR Code Information")
+
+            st.write("**QR Type:**", result["QR_Type"])
+
+            st.write(
+                "**QR Amount:**",
+                result["QR_Amount"] or "Not specified"
+            )
+
+            st.caption(
+                "QR content is not proof of the recipient's identity."
+            )
+
+        # ----------------------------------
+        # FINDINGS
+        # ----------------------------------
+
+        st.subheader("🚨 Detected Warning Signs")
 
         if result["Findings"]:
 
@@ -3247,57 +4186,38 @@ elif page == "UPI ID Checker":
 
         else:
 
-            st.info(
-                "No suspicious patterns or reported behaviours "
-                "were identified from the supplied information."
+            st.success(
+                "No selected suspicious behaviour was detected."
             )
 
-        # UPI information
-        with st.expander("UPI ID Technical Information"):
+        # ----------------------------------
+        # SAFETY RECOMMENDATIONS
+        # ----------------------------------
 
-            st.write(
-                "**UPI ID:**",
-                result["UPI_ID"]
-            )
-
-            st.write(
-                "**Username portion:**",
-                result["Username"]
-            )
-
-            st.write(
-                "**UPI handle:**",
-                result["Handle"] if result["Handle"] else "Not detected"
-            )
-
-            st.write(
-                "**Format status:**",
-                result["Format_Status"]
-            )
-
-            st.caption(
-                "The handle is extracted from the ID. Its provider, "
-                "registration and account status have not been verified."
-            )
-
-        # Safety recommendations
-        st.markdown("### 🛡️ Safety Recommendations")
+        st.subheader("🛡️ Security Recommendations")
 
         safety_tips = [
             "Never share your UPI PIN, OTP or banking password.",
             "You do not need to enter your UPI PIN to receive money.",
-            "Never approve an unknown payment or collect request.",
-            "Do not install remote-access applications at a caller's request.",
-            "Verify payment requests independently with the organisation.",
-            "Check your bank statement rather than trusting payment screenshots.",
+            "Never approve an unknown collect request.",
+            "Do not scan an unknown QR code to receive money.",
+            "Never install remote-access applications at a caller's request.",
+            "Verify the recipient name inside your trusted UPI app before paying.",
+            "Check your actual bank statement instead of trusting screenshots.",
             "Report suspected financial fraud through official channels."
         ]
 
         for tip in safety_tips:
-            st.markdown("✓ " + tip)
 
-        # JSON report download
-        st.markdown("### 📥 Download Analysis Report")
+            st.markdown("✔️ " + tip)
+
+        # ----------------------------------
+        # JSON DOWNLOAD
+        # ----------------------------------
+
+        st.divider()
+
+        st.subheader("📥 Download Analysis Report")
 
         json_report = json.dumps(
             result,
@@ -3306,23 +4226,60 @@ elif page == "UPI ID Checker":
         )
 
         st.download_button(
-            label="⬇️ Download UPI JSON Report",
+            label="⬇️ Download JSON Report",
             data=json_report,
             file_name="CyberShield_UPI_Report.json",
             mime="application/json",
             use_container_width=True
         )
 
-    # ---------------- DETECTION HISTORY ----------------
+        # ----------------------------------
+        # TEXT REPORT
+        # ----------------------------------
+
+        text_report = f"""
+CYBERSHIELD AI
+UPI SECURITY ANALYSIS REPORT
+
+UPI ID: {result["UPI_ID"]}
+Format: {result["Format_Status"]}
+Handle: {result["Handle"]}
+Handle Information: {result["Handle_Information"]}
+
+Risk Score: {result["Risk_Score"]}/100
+Risk Category: {result["Risk_Category"]}
+
+Identity Verification: Not verified
+Account Holder: Unavailable
+Bank Name: Unavailable
+
+Timestamp: {result["Timestamp"]}
+
+DETECTED BEHAVIOURS:
+{chr(10).join(result["Detected_Behaviours"]) if result["Detected_Behaviours"] else "No reported behaviours"}
+
+DISCLAIMER:
+This is an educational rule-based analysis.
+It does not verify the account or identify its owner.
+"""
+
+        st.download_button(
+            label="⬇️ Download Text Report",
+            data=text_report,
+            file_name="CyberShield_UPI_Report.txt",
+            mime="text/plain",
+            use_container_width=True
+        )
+
+    # ==========================================
+    # DETECTION HISTORY
+    # ==========================================
 
     st.divider()
 
     st.subheader("📜 UPI Detection History")
 
-    upi_history = st.session_state.get(
-        "cybershield_upi_history",
-        []
-    )
+    upi_history = st.session_state.cybershield_upi_history
 
     if upi_history:
 
@@ -3344,25 +4301,35 @@ elif page == "UPI ID Checker":
             hide_index=True
         )
 
-        if st.button("🗑️ Clear UPI History"):
+        if st.button(
+            "🗑️ Clear UPI History",
+            use_container_width=True
+        ):
 
-            st.session_state["cybershield_upi_history"] = []
-            st.session_state.pop("cybershield_upi_latest", None)
+            st.session_state.cybershield_upi_history = []
+
+            st.session_state.cybershield_upi_latest = None
 
             st.rerun()
 
     else:
 
-        st.info("No UPI analysis history available yet.")
+        st.info(
+            "No UPI analysis history available yet."
+        )
 
-    # ---------------- DISCLAIMER ----------------
+    # ==========================================
+    # DISCLAIMER
+    # ==========================================
 
     st.caption(
-        "CyberShield AI is an educational fraud-awareness tool. "
-        "Its risk score is a heuristic assessment, not a verified "
-        "fraud determination. It does not connect to NPCI, banks "
-        "or live UPI account databases."
+        "CyberShield AI | UPI Security Analyzer | "
+        "Educational fraud-awareness system. "
+        "Risk scores are heuristic assessments, not verified "
+        "fraud determinations. No live bank or NPCI database "
+        "verification is performed."
     )
+
 
    
 
@@ -3426,8 +4393,7 @@ elif page == "Cyber Awareness":
 st.divider()
 
 st.caption(
-    "🛡️ CyberShield AI | Educational College Prototype | "
-    "Automated rule-based checks, not guaranteed fraud detection."
+    "🛡️ CyberShield AI | Educational College Prototype.  "
 )
 
 st.caption(
