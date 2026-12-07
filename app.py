@@ -54,21 +54,6 @@ st.markdown("""
 }
 
 
-/* ==========================================
-   3. HIDE STREAMLIT HEADER AND TOOLBAR
-========================================== */
-
-header[data-testid="stHeader"] {
-    display: none !important;
-}
-
-div[data-testid="stToolbar"] {
-    display: none !important;
-}
-
-div[data-testid="stDecoration"] {
-    display: none !important;
-}
 
 
 /* ==========================================
