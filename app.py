@@ -204,9 +204,7 @@ section[data-testid="stSidebar"] > div {
     background: transparent !important;
 }
 
-section[data-testid="stSidebar"] * {
-    font-family: 'Montserrat', sans-serif !important;
-}
+
 
 section[data-testid="stSidebar"] h1,
 section[data-testid="stSidebar"] h2 {
@@ -595,6 +593,46 @@ hr {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+/* FIX STREAMLIT SIDEBAR ICON FONT */
+
+.material-symbols-rounded,
+span.material-symbols-rounded,
+section[data-testid="stSidebar"] .material-symbols-rounded {
+    font-family: "Material Symbols Rounded" !important;
+    font-weight: normal !important;
+    font-style: normal !important;
+    font-size: 24px !important;
+    line-height: 1 !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    white-space: nowrap !important;
+    word-wrap: normal !important;
+    direction: ltr !important;
+    font-feature-settings: "liga" !important;
+    -webkit-font-feature-settings: "liga" !important;
+    -webkit-font-smoothing: antialiased !important;
+}
+
+/* REMOVE HEADER BAR BACKGROUND */
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+/* KEEP SIDEBAR EXPAND BUTTON VISIBLE */
+button[data-testid="stSidebarCollapsedControl"] {
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: transparent !important;
+    color: #00D9FF !important;
+}
+
+/* REMOVE TOP DECORATION LINE */
+div[data-testid="stDecoration"] {
+    display: none !important;
 }
 
 </style>
@@ -1183,15 +1221,25 @@ if page == "Dashboard":
         letter-spacing: 1px;
     }
 
-    .cs-stat {
-        background: linear-gradient(145deg, #102b49, #14243e);
-        border: 1px solid rgba(34,211,238,0.25);
-        border-radius: 16px;
-        padding: 20px;
-        min-height: 125px;
-        margin-bottom: 12px;
-        transition: 0.25s ease;
-    }
+    
+.cs-stat {
+    background: linear-gradient(145deg, #102b49, #14243e);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    border-radius: 16px;
+    padding: 20px;
+    height: 145px;
+    min-height: 145px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    transition: 0.25s ease;
+}
+
+
+
+    
 
     .cs-stat:hover {
         border-color: #22d3ee;
@@ -1232,15 +1280,21 @@ if page == "Dashboard":
         margin-top: 8px;
     }
 
-    .cs-feature {
-        background: linear-gradient(145deg, #102b49, #14243e);
-        border: 1px solid rgba(34,211,238,0.20);
-        border-radius: 16px;
-        padding: 20px;
-        min-height: 165px;
-        margin-bottom: 15px;
-        transition: 0.25s ease;
-    }
+    
+.cs-feature {
+    background: linear-gradient(145deg, #102b49, #14243e);
+    border: 1px solid rgba(34, 211, 238, 0.20);
+    border-radius: 16px;
+    padding: 20px;
+    height: 205px;
+    min-height: 205px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 15px;
+    transition: 0.25s ease;
+}
+
 
     .cs-feature:hover {
         transform: translateY(-4px);
