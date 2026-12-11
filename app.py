@@ -1020,13 +1020,17 @@ def get_message_level(warnings):
 
 # ---------------- URL ANALYSIS ----------------
 
+
 def check_google_safe_browsing(url):
     try:
         api_key = st.secrets["google"]["safe_browsing_api_key"]
 
+        if not api_key or not api_key.strip():
+            return None, "Google API key is missing."
+
         api_url = (
             "https://safebrowsing.googleapis.com/v4/"
-            "threatMatches:find?key=" + api_key
+            "threatMatches:find?key=" + api_key.strip()
         )
 
         payload = {
@@ -1056,13 +1060,28 @@ def check_google_safe_browsing(url):
             method="POST"
         )
 
-        with urllib.request.urlopen(request, timeout=10) as response:
+        with urllib.request.urlopen(request, timeout=15) as response:
             result = json.loads(response.read().decode("utf-8"))
 
         return bool(result.get("matches")), None
 
+    except urllib.error.HTTPError as error:
+        details = error.read().decode("utf-8", errors="replace")
+        try:
+            details = json.loads(details).get("error", {}).get(
+                "message", details
+            )
+        except Exception:
+            pass
+
+        return None, f"Google API HTTP {error.code}: {details}"
+
+    except KeyError:
+        return None, "Google API key is missing from Streamlit secrets."
+
     except Exception as error:
-        return None, str(error)
+        return None, f"{type(error).__name__}: {str(error)}"
+
 
 
 
@@ -1087,6 +1106,8 @@ def analyze_url(url):
 
         # Google Safe Browsing API check
         is_unsafe, api_error = check_google_safe_browsing(cleaned_url)
+        if api_error:
+            st.warning(f"Google safe Browsing API error:{api_error}")
 
         if is_unsafe is True:
             warnings.append(
@@ -1834,38 +1855,53 @@ elif page == "Message Checker":
 
         st.info("No message detection history available yet.")
 
+
 # ---------------- LINK CHECKER ----------------
 
 elif page == "Link Checker":
 
-    st.subheader("🔗 Suspicious Website Link Checker")
+    st.subheader("🔗 CyberShield AI - Website Security Scanner")
 
     st.write(
-        "Enter a website address to inspect possible "
-        "fraud and phishing warning signs."
+        "Check suspicious URLs using Google Safe Browsing "
+        "and additional security indicators."
     )
 
     if "url_history" not in st.session_state:
         st.session_state.url_history = []
 
+  
+
+    # ---------------- URL INPUT ----------------
+
     url = st.text_input(
-        "Website URL",
-        placeholder="https://example.com"
+        "Enter Website URL",
+        placeholder="https://example.com",
+        key="link_checker_url"
     )
 
-    if st.button("🔍 Check Website"):
+    # ---------------- SCAN BUTTON ----------------
+
+    if st.button("🔍 Analyse Website", use_container_width=True):
 
         warnings, error = analyze_url(url)
 
         if error:
+
             st.error(error)
 
         else:
 
-            parsed_url = urlparse(
-                url if "://" in url else "https://" + url
-            )
+            # ---------------- URL INFORMATION ----------------
 
+            cleaned_url = url.strip()
+
+            if not cleaned_url.lower().startswith(
+                ("http://", "https://")
+            ):
+                cleaned_url = "https://" + cleaned_url
+
+            parsed_url = urlparse(cleaned_url)
             hostname = parsed_url.hostname or ""
 
             shortened_domains = [
@@ -1879,7 +1915,8 @@ elif page == "Link Checker":
 
             is_shortened = hostname.lower() in shortened_domains
 
-            # Check Google Safe Browsing result
+            # ---------------- GOOGLE API STATUS ----------------
+
             google_unsafe = any(
                 "Google Safe Browsing identified" in warning
                 for warning in warnings
@@ -1891,31 +1928,37 @@ elif page == "Link Checker":
                 for warning in warnings
             )
 
-            # Calculate risk score
+            # ---------------- RISK SCORE ----------------
+
             if google_unsafe:
+
                 risk_score = 100
+                risk_level = "EXTREME RISK"
+
             else:
+
                 risk_score = min(len(warnings) * 15, 75)
 
                 if is_shortened:
-                    risk_score += 20
+                    risk_score = min(risk_score + 20, 100)
 
-                risk_score = min(risk_score, 100)
+                if google_check_failed:
+                    risk_level = "UNVERIFIED"
 
-            # Risk classification
-            if google_unsafe or risk_score >= 70:
-                risk_level = "HIGH RISK"
+                elif risk_score >= 70:
+                    risk_level = "HIGH RISK"
 
-            elif risk_score >= 30:
-                risk_level = "MEDIUM RISK"
+                elif risk_score >= 30:
+                    risk_level = "MEDIUM RISK"
 
-            else:
-                risk_level = "LOW RISK"
+                else:
+                    risk_level = "LOW RISK"
 
-            # Display results
+            # ---------------- RESULTS ----------------
+
             st.divider()
 
-            st.subheader("📊 Link Analysis Results")
+            st.subheader("📊 Website Analysis Results")
 
             st.metric(
                 "Website Risk Score",
@@ -1925,95 +1968,141 @@ elif page == "Link Checker":
             st.progress(risk_score / 100)
 
             if google_unsafe:
-                st.error(
-                    "🔴 HIGH RISK - Google Safe Browsing identified "
-                    "this URL as potentially unsafe!"
+
+                st.error("🚨 EXTREME ALERT")
+
+                st.write(
+                    "Google Safe Browsing identified this URL "
+                    "as potentially dangerous."
+                )
+
+            elif google_check_failed:
+
+                st.warning("⚠️ VERIFICATION FAILED")
+
+                st.write(
+                    "Google Safe Browsing could not verify this URL. "
+                    "Do not treat this result as safe."
                 )
 
             elif risk_level == "HIGH RISK":
-                st.error(
-                    "🔴 HIGH RISK - Suspicious website indicators detected!"
+
+                st.error("🔴 HIGH RISK")
+
+                st.write(
+                    "Multiple suspicious website indicators detected."
                 )
 
             elif risk_level == "MEDIUM RISK":
-                st.warning(
-                    "🟠 MEDIUM RISK - Check this website carefully."
+
+                st.warning("🟠 MEDIUM RISK")
+
+                st.write(
+                    "Some suspicious website indicators were detected."
                 )
 
             else:
-                st.success(
-                    "🟢 LOW RISK - Few basic warning signs detected."
+
+                st.success("🟢 No threat detected")
+
+                st.write(
+                    "Google Safe Browsing reported no matching threat. "
+                    "Basic URL analysis was also performed."
                 )
 
-            # Google API status
-            st.markdown("### 🌐 Google Safe Browsing Status")
+            # ---------------- GOOGLE SAFE BROWSING ----------------
+
+            st.markdown("### 🌐 Google Safe Browsing API Status")
 
             if google_unsafe:
-                st.error("Unsafe URL match reported by Google.")
+
+                st.error("🚨 Unsafe URL match reported by Google.")
 
             elif google_check_failed:
+
                 st.warning(
-                    "Google Safe Browsing could not complete the check. "
-                    "This URL has not been verified by Google."
+                    "Verification failed. Google did not complete "
+                    "the security check."
                 )
 
             else:
+
                 st.success(
-                    "No matching threat was reported by Google Safe Browsing."
+                    "✅ No threat detected by Google Safe Browsing."
                 )
 
-            # Security indicators
+            # ---------------- SECURITY INDICATORS ----------------
+
             st.markdown("### 🔍 Security Indicators")
 
             if is_shortened:
+
                 st.warning("⚠️ Shortened URL detected.")
 
             if re.match(
                 r"^\d{1,3}(\.\d{1,3}){3}$",
                 hostname
             ):
+
                 st.warning(
-                    "⚠️ Website uses an IP address instead of a domain name."
+                    "⚠️ Website uses an IP address instead of a domain."
                 )
 
             if parsed_url.scheme.lower() == "https":
+
                 st.success("🔒 HTTPS connection detected.")
 
             else:
+
                 st.warning("⚠️ HTTPS is not used.")
 
-            if "@" in url:
+            if "@" in cleaned_url:
+
                 st.warning("⚠️ URL contains an @ symbol.")
 
-            # Detected warnings
+            # ---------------- WARNING SIGNS ----------------
+
             if warnings:
+
                 st.markdown("### ⚠️ Detected Warning Signs")
 
                 for warning in warnings:
-                    st.write("⚠️ " + warning)
+
+                    st.write("• " + warning)
 
             else:
+
                 st.info(
-                    "No basic URL warning patterns were identified."
+                    "No additional basic URL warning patterns detected."
                 )
 
-            # Recommendations
+            # ---------------- RECOMMENDATIONS ----------------
+
             st.markdown("### 🛡️ Safety Recommendations")
 
             st.write("""
             - Verify the official website domain.
-            - Avoid clicking unknown shortened links.
-            - Never enter OTPs or passwords on suspicious websites.
+            - Avoid unknown shortened links.
+            - Never share OTPs or passwords.
             - Check website spelling carefully.
-            - HTTPS alone does not guarantee website safety.
+            - HTTPS does not guarantee website safety.
+            - Do not visit URLs reported as dangerous.
             """)
 
-            # Save history
+            # ---------------- SAVE HISTORY ----------------
+
             st.session_state.url_history.append({
 
-                "Website": url[:80],
+                "Website": cleaned_url[:80],
                 "Risk Score": risk_score,
                 "Risk Level": risk_level,
+                "Google API": (
+                    "Threat detected"
+                    if google_unsafe
+                    else "Verification failed"
+                    if google_check_failed
+                    else "No threat detected"
+                ),
                 "Warnings": len(warnings)
 
             })
@@ -2022,7 +2111,8 @@ elif page == "Link Checker":
                 st.session_state.url_history[-10:]
             )
 
-    # Website detection history
+    # ---------------- DETECTION HISTORY ----------------
+
     st.divider()
 
     st.subheader("📜 Website Detection History")
@@ -2038,18 +2128,22 @@ elif page == "Link Checker":
 
         st.info("No website detection history available yet.")
 
+    # ---------------- IMPORTANT INFORMATION ----------------
+
     st.info("""
-    Important: This checker performs basic pattern analysis
-    and checks URLs against Google Safe Browsing when available.
+    CyberShield AI uses Google Safe Browsing API and basic
+    URL pattern analysis.
+
     A clean result does not guarantee that a website is safe.
-    HTTPS does not guarantee that a website is trustworthy.
+    If Google verification fails, the URL remains unverified.
     """)
+
 
  
 
 # ---------------- QR CODE CHECKER ----------------
 
-elif page == "QR Code Checker":
+if page == "QR Code Checker":
 
     st.subheader("📷 Advanced QR Code Security Analyzer")
 
